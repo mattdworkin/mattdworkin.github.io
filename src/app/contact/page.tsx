@@ -9,7 +9,7 @@ export default function ContactPage() {
   const [copied, setCopied] = useState(false)
 
   const copyEmail = () => {
-    navigator.clipboard.writeText("mdworkin3@gatech.edu")
+    navigator.clipboard.writeText("mtdworkin@gmail.com")
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -29,7 +29,7 @@ export default function ContactPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
-            <span className="font-mono">mdworkin3@gatech.edu</span>
+            <span className="font-mono">mtdworkin@gmail.com</span>
             <Button variant="outline" size="sm" onClick={copyEmail}>
               {copied ? (
                 <>
@@ -44,7 +44,7 @@ export default function ContactPage() {
               )}
             </Button>
           </div>
-          <a href="mailto:mdworkin3@gatech.edu" className="w-full">
+          <a href="mailto:mtdworkin@gmail.com" className="w-full">
             <Button className="w-full" size="lg">
               <Mail className="mr-2 h-4 w-4" />
               Send Email
@@ -105,7 +105,7 @@ export default function ContactPage() {
 
       <div className="mt-12 text-center">
         <p className="text-sm text-muted-foreground">
-          Based in Atlanta, GA • Open to internships and full-time opportunities
+          Based in Palm Bay, FL
         </p>
       </div>
     </div>

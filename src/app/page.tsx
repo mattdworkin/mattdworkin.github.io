@@ -16,10 +16,19 @@ type ProjectShowcase = {
 
 const projectShowcase: ProjectShowcase[] = [
   {
+    id: "api-simulator",
+    title: "REST API Simulator & Testing Framework",
+    summary:
+      "Python/Docker REST API simulator for hardware testing at L3Harris. Grew from a 7-person team tool into the testing framework used by 50+ engineers across the Strategic Missions Division; cut test cycles from hours on physical hardware to minutes in CI.",
+    stack: ["Python", "Docker", "Flask", "Jenkins CI"],
+    signals: ["50+ engineers", "Hours \u2192 minutes test cycles", "Hardware-free testing"],
+    links: [{ label: "Case Study", href: "/projects/api-simulator" }],
+  },
+  {
     id: "ringil",
     title: "Ringil",
     summary:
-      "Converts unstructured specification/proposal documents into structured requirements and verification traceability.",
+      "Converts unstructured specification/proposal documents into structured requirements and verification traceability. Live at ringil.ai.",
     stack: ["Next.js", "FastAPI", "Postgres/Supabase", "LLM extraction", "CI"],
     signals: ["Traceability", "Audit-ready outputs", "Deterministic pipelines"],
     links: [
@@ -27,37 +36,37 @@ const projectShowcase: ProjectShowcase[] = [
     ],
   },
   {
-    id: "smart-trade-advisor",
-    title: "Smart Trade Advisor",
+    id: "prerun",
+    title: "PreRun",
     summary:
-      "Agentic market research platform that routes each question across market data, headlines, vector knowledge, and company graph relationships to produce role-aware trading recommendations.",
-    stack: ["FastAPI", "Python", "Neon pgvector", "Neo4j", "NewsAPI.ai", "OpenAI"],
-    signals: ["Source routing", "Role-aware outputs", "Action planning automation"],
+      "Metrics-only stock screener: finds small/mid-cap names with P/S under 2x, net cash, and revenue growth on a sideways-to-slowly-rising chart — no news, no hype. Keeps a permanent ledger of every stock that has ever passed: first-flagged date and price, % since flag, and which criterion knocked it out.",
+    stack: ["FastAPI", "Python"],
+    signals: ["Metrics-only — no news, no hype", "Permanent pass ledger", "11 tickers flagged · 6 currently passing"],
     links: [
-      { label: "Live App", href: "https://smart-trade-advisor.onrender.com/" },
       { label: "GitHub", href: "https://github.com/mattdworkin/smart-trade-advisor" },
+    ],
+  },
+  {
+    id: "constraint-based-production-scheduler",
+    title: "Constraint-Based Production Scheduler",
+    summary:
+      "Production scheduling service built on OR-Tools CP-SAT: layered FastAPI architecture, 10 test files including determinism and infeasibility tests, Dockerized.",
+    stack: ["Python", "FastAPI", "OR-Tools CP-SAT", "Docker"],
+    signals: ["Layered architecture", "10 test files", "Determinism + infeasibility tests"],
+    links: [
+      { label: "GitHub", href: "https://github.com/mattdworkin/constraint-based-production-scheduler" },
     ],
   },
   {
     id: "poolerz",
     title: "Poolerz",
-    summary: "Full-stack ride coordination app with clustering-based rider grouping and practical scheduling workflows.",
-    stack: ["Next.js", "TypeScript", "MongoDB", "DBSCAN"],
-    signals: ["Pragmatic UX", "Geo clustering", "Production deployment"],
-    links: [
-      { label: "GitHub", href: "https://github.com/tylerrcady/poolerz" },
-      { label: "Demo Video", href: "https://www.youtube.com/watch?v=pJ6yE6MAZBo" },
-    ],
-  },
-  {
-    id: "training-fox",
-    title: "Training Fox",
     summary:
-      "Running training plan generator with a fox-themed UX, personalized weekly schedules, and workout analytics backed by a real API.",
-    stack: ["React", "Material UI", "Chart.js", "Node.js", "Express", "CSV parsing"],
-    signals: ["Personalized plans", "Device integration", "Responsive frontend"],
+      "Award-winning full-stack ride coordination app — 3rd Place at the Georgia Tech Spring 2025 Capstone Expo — with DBSCAN clustering-based rider grouping and practical scheduling workflows.",
+    stack: ["Next.js", "TypeScript", "MongoDB", "DBSCAN"],
+    signals: ["3rd Place — GT Spring 2025 Capstone Expo", "Geo clustering", "Production deployment"],
     links: [
-      { label: "GitHub", href: "https://github.com/mattdworkin/training-app" },
+      { label: "Team GitHub", href: "https://github.com/tylerrcady/poolerz" },
+      { label: "Demo Video", href: "https://www.youtube.com/watch?v=pJ6yE6MAZBo" },
     ],
   },
 ]
@@ -97,9 +106,9 @@ export default function Home() {
           <h1 className="max-w-5xl text-4xl md:text-6xl font-semibold uppercase tracking-[0.04em] leading-tight">
             Matthew Dworkin
           </h1>
-          <p className="mt-3 text-lg md:text-xl text-muted-foreground">Software Engineer</p>
+          <p className="mt-3 text-lg md:text-xl text-muted-foreground">Associate Software Engineer at L3Harris Technologies — Palm Bay, FL</p>
           <p className="mt-5 max-w-3xl text-base md:text-lg text-muted-foreground">
-            I build high-assurance software systems for mission-critical domains: fast, verifiable, and scalable.
+            Georgia Tech CS '26. I build high-assurance software for mission-critical systems — fast, verifiable, and scalable — and developer tools other engineers actually adopt: my internship project became a testing framework used by 50+ engineers.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-4 text-sm text-muted-foreground">
@@ -126,7 +135,7 @@ export default function Home() {
               Resume
             </a>
             <a
-              href="mailto:mdworkin3@gatech.edu"
+              href="mailto:mtdworkin@gmail.com"
               className="hero-link inline-flex items-center gap-1.5 hover:text-foreground"
             >
               <Mail className="h-4 w-4" />
@@ -211,7 +220,7 @@ export default function Home() {
           If you&apos;re hiring for roles where reliability matters and speed still wins, I&apos;d love to talk.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="mailto:mdworkin3@gatech.edu">
+          <a href="mailto:mtdworkin@gmail.com">
             <Button>Send Email</Button>
           </a>
           <a href="https://linkedin.com/in/matthew-dworkin" target="_blank" rel="noopener noreferrer">

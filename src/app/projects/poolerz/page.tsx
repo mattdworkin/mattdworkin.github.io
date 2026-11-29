@@ -225,7 +225,7 @@ function CarpoolRoster({ carpoolId }: { carpoolId: string }) {
           <div>
             <h3 className="text-lg font-semibold mb-3">5. Vercel Serverless Deployment</h3>
             <p className="text-muted-foreground mb-4">
-              Deployed on Vercel with serverless functions for API routes and MongoDB Atlas for data storage. Zero-cost deployment for student project.
+              Deployed on Vercel with serverless functions for API routes and MongoDB Atlas for data storage.
             </p>
           </div>
         </div>
@@ -235,6 +235,10 @@ function CarpoolRoster({ carpoolId }: { carpoolId: string }) {
       <section className="mb-12 pb-12 border-b">
         <h2 className="text-2xl font-bold mb-4">Results</h2>
         <ul className="space-y-2 mb-6">
+          <li className="flex gap-2">
+            <span className="text-muted-foreground">•</span>
+            <span>Won 3rd Place at the Georgia Tech Spring 2025 Capstone Expo</span>
+          </li>
           <li className="flex gap-2">
             <span className="text-muted-foreground">•</span>
             <span>Automated carpool matching using DBSCAN geographic clustering</span>

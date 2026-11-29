@@ -16,13 +16,13 @@ const ibmPlexMono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Matthew Dworkin | Software Engineer",
-  description: "Software engineer focused on practical systems, testing tools, and full-stack products.",
+  title: "Matthew Dworkin | Associate Software Engineer at L3Harris",
+  description: "Associate Software Engineer at L3Harris Technologies in Palm Bay, FL. Georgia Tech CS '26 — I build high-assurance software and developer tools other engineers actually adopt.",
   keywords: ["software engineer", "FPGA", "AI", "full-stack", "systems engineering"],
   authors: [{ name: "Matthew Dworkin" }],
   openGraph: {
-    title: "Matthew Dworkin | Software Engineer",
-    description: "Software engineer focused on practical systems, testing tools, and full-stack products.",
+    title: "Matthew Dworkin | Associate Software Engineer at L3Harris",
+    description: "Associate Software Engineer at L3Harris Technologies in Palm Bay, FL. Georgia Tech CS '26 — I build high-assurance software and developer tools other engineers actually adopt.",
     type: "website",
     locale: "en_US",
   },

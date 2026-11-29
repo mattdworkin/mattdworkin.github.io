@@ -146,7 +146,7 @@ export default function ExperiencePage() {
             <div className="text-sm text-muted-foreground md:text-right mt-2 md:mt-0">
               <div className="flex items-center gap-1 md:justify-end">
                 <Calendar className="h-4 w-4" />
-                <span>August 2022 - May 2026</span>
+                <span>Graduated May 2026</span>
               </div>
               <div className="flex items-center gap-1 md:justify-end mt-1">
                 <MapPin className="h-4 w-4" />
