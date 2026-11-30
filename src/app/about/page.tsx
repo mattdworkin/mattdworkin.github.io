@@ -67,7 +67,7 @@ You know I do the software thing, but believe it or not, there's lots of other t
               <a href="https://linkedin.com/in/matthew-dworkin" target="_blank" rel="noopener noreferrer">
                 <Button variant="outline">LinkedIn</Button>
               </a>
-              <a href="mailto:mdworkin3@gatech.edu">
+              <a href="mailto:mtdworkin@gmail.com">
                 <Button variant="outline">Email</Button>
               </a>
               <Link href="/">
@@ -161,7 +161,7 @@ You know I do the software thing, but believe it or not, there's lots of other t
                 It's impossible for me to imagine my life without all of the positive influential friends and family I've been so fortunate to have. It's so important to have people in your corner you can count on in good time and bad times. I have two amazing parents who are both successful engineers themselves and two wonderful sisters who keep me grounded. A special note goes to my twin Rebecca who has truly been with me in all stages of my life (GOAT). Since moving to Atlanta for college, I've been lucky to meet some of the best friends I could ask for and I hope to continue to grow my circle of friends as much as possible. If you want to chat about anything at all, please don't hesitate to reach out!
               </p>
               <div className="mt-5 flex flex-wrap gap-3 text-sm">
-                <a href="mailto:mdworkin3@gatech.edu" className="path-branch block">
+                <a href="mailto:mtdworkin@gmail.com" className="path-branch block">
                   Reach Out Directly
                 </a>
                 <a href="https://linkedin.com/in/matthew-dworkin" target="_blank" rel="noopener noreferrer" className="path-branch block">

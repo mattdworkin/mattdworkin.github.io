@@ -7,6 +7,17 @@ import { MouseEvent, useEffect } from "react"
 
 const experience = [
   {
+    id: "l3harris-associate-swe",
+    company: "L3Harris Technologies",
+    role: "Associate Software Engineer",
+    location: "Palm Bay, FL: on-site",
+    date: "August 2026 - Present",
+    highlights: [
+      "Software engineer in the Strategic Missions organization (Space & Mission Systems), building high-assurance software for mission-critical systems",
+      "Joined full-time after graduating from Georgia Tech (B.S. Computer Science, Spring 2026) and completing two L3Harris internships",
+    ],
+  },
+  {
     id: "l3harris-swe",
     company: "L3Harris Technologies",
     role: "Software Engineer Intern",
@@ -63,6 +74,7 @@ const projects = [
     link: "https://github.com/tylerrcady/poolerz",
     date: "August 2024 - May 2025",
     highlights: [
+      "Won 3rd Place at the Georgia Tech Spring 2025 Capstone Expo",
       "Built full-stack carpool coordination platform using Next.js, React, TypeScript, and MongoDB",
       "Implemented Google OAuth authentication and DBSCAN clustering for automatic carpool matching",
       "Built multi-step registration, real-time roster updates, and calendar dashboard using Vercel serverless deployment",
@@ -131,11 +143,11 @@ export default function ResumePage() {
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4" />
-                Atlanta, GA
+                Palm Bay, FL
               </span>
-              <a href="mailto:mdworkin3@gatech.edu" className="inline-flex items-center gap-1.5 hover:text-foreground">
+              <a href="mailto:mtdworkin@gmail.com" className="inline-flex items-center gap-1.5 hover:text-foreground">
                 <Mail className="h-4 w-4" />
-                mdworkin3@gatech.edu
+                mtdworkin@gmail.com
               </a>
               <span className="inline-flex items-center gap-1.5">
                 <Phone className="h-4 w-4" />
@@ -177,7 +189,7 @@ export default function ResumePage() {
             <div className="text-sm text-muted-foreground">
               <p className="inline-flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
-                Atlanta, GA | August 2022 - May 2026
+                Atlanta, GA | Graduated May 2026
               </p>
             </div>
           </div>
