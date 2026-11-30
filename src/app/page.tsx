@@ -107,10 +107,6 @@ export default function Home() {
             Matthew Dworkin
           </h1>
           <p className="mt-3 text-lg md:text-xl text-muted-foreground">Associate Software Engineer at L3Harris Technologies — Palm Bay, FL</p>
-          <p className="mt-5 max-w-3xl text-base md:text-lg text-muted-foreground">
-            Georgia Tech CS '26. I build high-assurance software for mission-critical systems — fast, verifiable, and scalable — and developer tools other engineers actually adopt: my internship project became a testing framework used by 50+ engineers.
-          </p>
-
           <div className="mt-7 flex flex-wrap gap-4 text-sm text-muted-foreground">
             <a
               href="https://github.com/mattdworkin"
