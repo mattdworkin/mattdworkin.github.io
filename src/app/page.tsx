@@ -69,6 +69,27 @@ const projectShowcase: ProjectShowcase[] = [
       { label: "Demo Video", href: "https://www.youtube.com/watch?v=pJ6yE6MAZBo" },
     ],
   },
+  {
+    id: "minefield-flyer",
+    title: "Minefield Flyer",
+    summary:
+      "A first-person endless flyer in the browser: dodge giant materializing obstacles — a huge chair, a yeti, a mega semiconductor — and chase your high score.",
+    stack: ["Three.js", "JavaScript", "WebAudio"],
+    signals: ["First-person 3D", "Endless procedural course", "Persistent high score"],
+    links: [{ label: "Play", href: "/minefield-flyer/" }],
+  },
+  {
+    id: "drone-forge",
+    title: "DroneForge",
+    summary:
+      "Generative drone designer: set a top speed, payload, or endurance target and it synthesizes the aircraft — prop size and pitch, motor count, battery chemistry — with REQ-numbered requirements, a priced bill of materials, and a feasibility verdict from buildable today to physics wall.",
+    stack: ["JavaScript", "Python", "Kalman Filtering"],
+    signals: ["Generative solver", "Priced BOM with real parts", "Feasibility verdicts"],
+    links: [
+      { label: "Website", href: "/drone-forge/" },
+      { label: "GitHub", href: "https://github.com/mattdworkin/drone-forge" },
+    ],
+  },
 ]
 
 export default function Home() {

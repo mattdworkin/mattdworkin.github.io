@@ -55,6 +55,25 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    id: "minefield-flyer",
+    title: "Minefield Flyer",
+    description:
+      "A first-person endless flyer in the browser: dodge giant materializing obstacles — a huge chair, a yeti, a mega semiconductor — and chase your high score.",
+    tags: ["Three.js", "JavaScript", "WebAudio"],
+    liveUrl: "/minefield-flyer/",
+    featured: true,
+  },
+  {
+    id: "drone-forge",
+    title: "DroneForge",
+    description:
+      "Generative drone designer: set a top speed, payload, or endurance target and it synthesizes the aircraft — prop size and pitch, motor count, battery chemistry — with REQ-numbered requirements, a priced bill of materials, and a feasibility verdict from buildable today to physics wall.",
+    tags: ["JavaScript", "Python", "Kalman Filtering"],
+    githubUrl: "https://github.com/mattdworkin/drone-forge",
+    liveUrl: "/drone-forge/",
+    featured: true,
+  },
+  {
     id: "training-fox",
     title: "Training Fox",
     description:
