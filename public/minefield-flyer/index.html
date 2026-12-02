@@ -474,12 +474,25 @@ function showFloater(txt){
 }
 
 /* ---------------- Obstacles ---------------- */
+let spawnCount = 0;
 function spawnObstacle(zOverride){
   const def = BUILDERS[Math.floor(Math.random()*BUILDERS.length)];
   const group = def.build();
   const meshes = [];
   group.traverse(o=>{ if(o.isMesh){ o.userData.solidMat=o.material; meshes.push(o); } });
-  const x = rand(-BOUND_X+2.8, BOUND_X-2.8), y = rand(3.8, TUNNEL_H-3.8);
+  /* Cover the full flyable cross-section: centers may sit within a fraction
+     of the obstacle's own radius of the walls, so no corner is out of reach. */
+  const inset = clamp(def.radius*0.45, 0.8, 1.6);
+  const maxX = BOUND_X-inset, minY = BOUND_Y_LO+inset, maxY = BOUND_Y_HI-inset;
+  let x = rand(-maxX, maxX), y = rand(minY, maxY);
+  /* Every 4th spawn is a hunter: it materializes on the player's current
+     position (small jitter), so camping anywhere — corners included — gets
+     flushed out. It still spawns SPAWN_DIST ahead, so there's time to move. */
+  spawnCount++;
+  if(spawnCount % 4 === 0){
+    x = clamp(px + rand(-1.1, 1.1), -maxX, maxX);
+    y = clamp(py + rand(-1.1, 1.1), minY, maxY);
+  }
   group.position.set(x, y-3.4, pz - SPAWN_DIST - (zOverride||0));
   group.rotation.y = rand(0, Math.PI*2);
   meshes.forEach(m=>{ m.material = HOLO_MAT; });
