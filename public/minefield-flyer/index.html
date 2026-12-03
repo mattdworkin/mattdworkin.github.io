@@ -547,10 +547,18 @@ function spawnObstacle(zOverride){
   parent.rotation.y = rand(0, Math.PI*2);
   parent.scale.setScalar(.55);
   scene.add(parent);
+  /* Materialization pace varies per obstacle. ~30% are fast: they finish
+     forming 5–40m before arrival, so they're a pure dodge. The other ~70%
+     are slow: at pass time they're only 45–80% formed, so a large part is
+     still ghost and can be flown through. completeAt is the distAhead at
+     which progress reaches 1; for slow formers it's derived from the
+     target progress-at-pass (pPass). */
+  const pPass = rand(0.45, 0.8);
+  const completeAt = Math.random() < 0.3 ? rand(5, 40) : SPAWN_DIST - SPAWN_DIST/pPass;
   const ob = {parent, ghost, planes, mats:[...mats], pattern,
               radius:def.radius, x, y, name:def.name,
               state:"forming", passed:false, phased:false, progress:0,
-              completeAt: rand(-12, 32), spin:rand(-.5,.5)};
+              completeAt: completeAt, spin:rand(-.5,.5)};
   updatePlanes(ob);
   obstacles.push(ob);
   showBanner("⚠ MATERIALIZING", def.name, false, 1300);
@@ -722,7 +730,7 @@ function step(dt){
          forming at its own point — some just before you arrive, some
          just after you pass, so the unformed side is a real option */
       o.progress = clamp((SPAWN_DIST - distAhead) / (SPAWN_DIST - o.completeAt), 0, 1);
-      o.parent.scale.setScalar(.55 + .45*Math.min(1, o.progress/.6));
+      o.parent.scale.setScalar(.55 + .45*Math.min(1, o.progress/.35));
       updatePlanes(o);
       HOLO_MAT.opacity = .55 + .3*Math.sin(elapsed*10);
       if(o.progress >= 1){
