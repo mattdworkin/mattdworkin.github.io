@@ -149,6 +149,7 @@
     <div class="stat"><div class="k">Best</div><div class="v" id="uiBest">0</div></div>
     <div class="stat"><div class="k">Speed</div><div class="v"><span id="uiSpeed">0</span><small> km/h</small></div></div>
     <div class="stat"><div class="k">Section</div><div class="v" id="uiSection">1</div></div>
+    <div class="stat"><div class="k">Flow</div><div class="v" id="uiFlow">×1</div></div>
     <div id="hudBtns">
       <button class="icon-btn" id="btnMute" aria-label="Mute">🔊</button>
       <button class="icon-btn" id="btnPause" aria-label="Pause">⏸</button>
@@ -178,8 +179,10 @@
     <div class="howto">
       🛩️ You fly forward automatically — <b>steer to dodge everything</b>.<br>
       🖱️ <b>Drag</b> to steer &nbsp;•&nbsp; ⌨️ <b>WASD / arrow keys</b> &nbsp;•&nbsp; 📱 <b>On-screen pad</b> (hold to steer)<br>
-      ⚠️ Objects <b>materialize as holograms first</b> — the banner names what's coming.<br>
-      💯 Near miss <b>+50</b> • Section clear <b>+100</b> • One hit and you're wrecked.
+      ⚠️ Objects <b>materialize in patterns</b> — left-to-right, top-down, center-out… The <b>solid part kills</b>; the <b>ghost part you can fly through</b>.<br>
+      👻 Fly through the unformed side for a <b>PHASE bonus</b> — if you're running out of time to dodge, clip the side that hasn't formed yet.<br>
+      🔥 Keep moving to build <b>FLOW</b> — it multiplies your bonuses up to ×5. Sit still and it drains.<br>
+      💯 Near miss <b>+50</b> • Phase <b>+75</b> • Section clear <b>+100</b> • One solid hit and you're wrecked.
     </div>
     <div class="best-line" id="startBest">BEST: 0</div>
     <button class="big-btn" id="btnStart">▶ START FLIGHT</button>
@@ -295,6 +298,7 @@ try{
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 $("game").appendChild(renderer.domElement);
+renderer.localClippingEnabled = true;   /* per-obstacle materialization sweeps */
 
 scene = new THREE.Scene();
 scene.background = new THREE.Color(0x01030a);
@@ -456,6 +460,7 @@ let mode = "menu";               // menu | playing | paused | over
 let px=0, py=9, pvx=0, pvy=0, pz=0;         // player position / velocity
 let speed=0, distance=0, bonus=0, section=1, nextSectionAt=SECTION_LEN;
 let nextSpawnAt=30, camRoll=0, shake=0, lastTs=0, bannerTimer=null, elapsed=0;
+let flow=0, mult=1;   /* flow 0..100 builds while moving; mult = 1..5 bonus multiplier */
 const obstacles = [];            // {group, meshes, radius, x, y, state, passed, name}
 const keys = {}, pad = {left:false,right:false,up:false,down:false};
 let drag = null;
@@ -473,13 +478,58 @@ function showFloater(txt){
   setTimeout(()=>f.classList.remove("show"), 800);
 }
 
-/* ---------------- Obstacles ---------------- */
+/* ---------------- Obstacles ----------------
+   Each obstacle materializes progressively in a pattern (left-to-right,
+   right-to-left, top-down, bottom-up, diagonal, center-out). A wireframe
+   ghost always shows the full shape; the solid copy is revealed behind a
+   sweeping clip plane. Only the formed part can kill — the unformed part
+   can be flown through for a PHASE bonus. Patterns are defined in world
+   cross-section space, so they read the same no matter how the object spins. */
 let spawnCount = 0;
+const PATTERNS = ["lr","rl","tb","bt","diag","out"];
+function updatePlanes(o){
+  const R = o.radius + 1.3, p = o.progress, b = -R + 2*R*p, bR = R - 2*R*p, P = o.planes;
+  switch(o.pattern){
+    case "lr":   P[0].normal.set(-1,0,0);       P[0].constant = o.x + b; break;
+    case "rl":   P[0].normal.set(1,0,0);        P[0].constant = -(o.x + bR); break;
+    case "tb":   P[0].normal.set(0,1,0);        P[0].constant = -(o.y + bR); break;
+    case "bt":   P[0].normal.set(0,-1,0);       P[0].constant = o.y + b; break;
+    case "diag": P[0].normal.set(-.7071,-.7071,0); P[0].constant = .7071*(o.x + o.y) + b; break;
+    case "out": { const f = R*p;
+      P[0].normal.set(-1,0,0); P[0].constant = o.x + f;
+      P[1].normal.set(1,0,0);  P[1].constant = -(o.x - f);
+      P[2].normal.set(0,-1,0); P[2].constant = o.y + f;
+      P[3].normal.set(0,1,0);  P[3].constant = -(o.y - f);
+      break; }
+  }
+}
+function formedAt(o, x, y){
+  if(o.progress >= 1) return true;
+  const R = o.radius + 1.3, p = o.progress, dx = x - o.x, dy = y - o.y;
+  switch(o.pattern){
+    case "lr":   return dx <= -R + 2*R*p;
+    case "rl":   return dx >=  R - 2*R*p;
+    case "tb":   return dy >=  R - 2*R*p;
+    case "bt":   return dy <= -R + 2*R*p;
+    case "diag": return (dx + dy)*.7071 <= -R + 2*R*p;
+    case "out":  { const f = R*p; return Math.abs(dx) <= f && Math.abs(dy) <= f; }
+  }
+  return true;
+}
 function spawnObstacle(zOverride){
   const def = BUILDERS[Math.floor(Math.random()*BUILDERS.length)];
-  const group = def.build();
-  const meshes = [];
-  group.traverse(o=>{ if(o.isMesh){ o.userData.solidMat=o.material; meshes.push(o); } });
+  const solid = def.build();
+  const ghost = solid.clone();
+  ghost.traverse(m=>{ if(m.isMesh) m.material = HOLO_MAT; });
+  const parent = new THREE.Group();
+  parent.add(solid); parent.add(ghost);
+  const pattern = PATTERNS[Math.floor(Math.random()*PATTERNS.length)];
+  const planes = pattern === "out"
+    ? [new THREE.Plane(), new THREE.Plane(), new THREE.Plane(), new THREE.Plane()]
+    : [new THREE.Plane()];
+  const mats = new Set();
+  solid.traverse(m=>{ if(m.isMesh) mats.add(m.material); });
+  mats.forEach(mt=>{ mt.clippingPlanes = planes; });
   /* Cover the full flyable cross-section: centers may sit within a fraction
      of the obstacle's own radius of the walls, so no corner is out of reach. */
   const inset = clamp(def.radius*0.45, 0.8, 1.6);
@@ -493,18 +543,21 @@ function spawnObstacle(zOverride){
     x = clamp(px + rand(-1.1, 1.1), -maxX, maxX);
     y = clamp(py + rand(-1.1, 1.1), minY, maxY);
   }
-  group.position.set(x, y-3.4, pz - SPAWN_DIST - (zOverride||0));
-  group.rotation.y = rand(0, Math.PI*2);
-  meshes.forEach(m=>{ m.material = HOLO_MAT; });
-  group.scale.setScalar(.55);
-  scene.add(group);
-  obstacles.push({group, meshes, radius:def.radius, x, y, name:def.name,
-                  state:"materializing", passed:false, spin:rand(-.5,.5)});
+  parent.position.set(x, y-3.4, pz - SPAWN_DIST - (zOverride||0));
+  parent.rotation.y = rand(0, Math.PI*2);
+  parent.scale.setScalar(.55);
+  scene.add(parent);
+  const ob = {parent, ghost, planes, mats:[...mats], pattern,
+              radius:def.radius, x, y, name:def.name,
+              state:"forming", passed:false, phased:false, progress:0,
+              completeAt: rand(-12, 32), spin:rand(-.5,.5)};
+  updatePlanes(ob);
+  obstacles.push(ob);
   showBanner("⚠ MATERIALIZING", def.name, false, 1300);
   AudioSys.zap();
 }
 function clearObstacles(){
-  obstacles.forEach(o=>scene.remove(o.group));
+  obstacles.forEach(o=>scene.remove(o.parent));
   obstacles.length=0;
 }
 
@@ -532,7 +585,7 @@ surf.addEventListener("pointermove", e=>{
   if(!drag || e.pointerId!==drag.id || mode!=="playing") return;
   const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
   drag.x=e.clientX; drag.y=e.clientY;
-  pvx += dx*.09; pvy -= dy*.09;
+  pvx += dx*.06; pvy -= dy*.06;
 });
 function dragEnd(e){ if(drag && e.pointerId===drag.id) drag=null; }
 surf.addEventListener("pointerup", dragEnd);
@@ -567,7 +620,7 @@ function startGame(){
   AudioSys.init();
   clearObstacles();
   px=0; py=9; pvx=0; pvy=0; pz=0; speed=32; distance=0; bonus=0;
-  section=1; nextSectionAt=SECTION_LEN; nextSpawnAt=25; elapsed=0; shake=0;
+  section=1; nextSectionAt=SECTION_LEN; nextSpawnAt=25; elapsed=0; shake=0; flow=0; mult=1;
   mode="playing";
   $("ovStart").classList.add("hidden"); $("ovOver").classList.add("hidden"); $("ovPause").classList.add("hidden");
   $("hud").classList.add("on");
@@ -614,25 +667,34 @@ document.addEventListener("visibilitychange", ()=>{ if(document.hidden && mode==
 $("startBest").textContent = "BEST: " + best;
 
 /* ---------------- Main loop ---------------- */
-function readInput(){
-  const ACCEL = 60;
+function readInput(dt){
+  const ACCEL = 115;
   let ax=0, ay=0;
   if(keys["a"]||keys["arrowleft"]||pad.left)  ax-=1;
   if(keys["d"]||keys["arrowright"]||pad.right) ax+=1;
   if(keys["w"]||keys["arrowup"]||pad.up)      ay+=1;
   if(keys["s"]||keys["arrowdown"]||pad.down)  ay-=1;
-  pvx += ax*ACCEL*.016; pvy += ay*ACCEL*.016;
+  pvx += ax*ACCEL*dt; pvy += ay*ACCEL*dt;
 }
 function step(dt){
   elapsed += dt;
   speed = Math.min(92, 32 + elapsed*0.55 + (section-1)*2.2);
-  readInput();
-  pvx *= .90; pvy *= .90;
-  pvx = clamp(pvx,-26,26); pvy = clamp(pvy,-26,26);
+  readInput(dt);
+  /* exponential damping: frame-rate independent, so steering feels the
+     same at 60Hz and 120Hz, with a longer, smoother glide */
+  const damp = Math.exp(-4.4*dt);
+  pvx *= damp; pvy *= damp;
+  pvx = clamp(pvx,-30,30); pvy = clamp(pvy,-30,30);
   px = clamp(px+pvx*dt, -BOUND_X, BOUND_X);
   py = clamp(py+pvy*dt, BOUND_Y_LO, BOUND_Y_HI);
   if(px<=-BOUND_X||px>=BOUND_X) pvx*=.4;
   if(py<=BOUND_Y_LO||py>=BOUND_Y_HI) pvy*=.4;
+  /* FLOW: builds while you're actually moving, drains when you sit
+     still — and multiplies near-miss and phase bonuses (×1 to ×5). */
+  const moveMag = Math.hypot(pvx, pvy);
+  if(moveMag > 9) flow = Math.min(100, flow + dt*30*(moveMag/30));
+  else flow = Math.max(0, flow - dt*15);
+  mult = 1 + Math.floor(flow/25);
   pz -= speed*dt;
   distance += speed*dt;
 
@@ -653,28 +715,46 @@ function step(dt){
   /* obstacles */
   for(let i=obstacles.length-1;i>=0;i--){
     const o=obstacles[i];
-    const distAhead = pz - o.group.position.z;          /* positive while ahead, negative once passed */
-    o.group.rotation.y += o.spin*dt;
-    if(o.state==="materializing"){
-      const t = clamp(1 - (distAhead-55)/(SPAWN_DIST-55), 0, 1);  /* reaches full size right as it solidifies */
-      o.group.scale.setScalar(.55 + .45*t);
+    const distAhead = pz - o.parent.position.z;          /* positive while ahead, negative once passed */
+    o.parent.rotation.y += o.spin*dt;
+    if(o.state==="forming"){
+      /* progress runs 0→1 across the approach; each obstacle finishes
+         forming at its own point — some just before you arrive, some
+         just after you pass, so the unformed side is a real option */
+      o.progress = clamp((SPAWN_DIST - distAhead) / (SPAWN_DIST - o.completeAt), 0, 1);
+      o.parent.scale.setScalar(.55 + .45*Math.min(1, o.progress/.6));
+      updatePlanes(o);
       HOLO_MAT.opacity = .55 + .3*Math.sin(elapsed*10);
-      if(distAhead < 55){
+      if(o.progress >= 1){
         o.state="solid";
-        o.meshes.forEach(m=>{ m.material=m.userData.solidMat; });
-        o.group.scale.setScalar(1);
+        o.parent.scale.setScalar(1);
+        o.ghost.visible = false;
+        o.mats.forEach(mt=>{ mt.clippingPlanes = null; });
+      }
+    }
+    /* collision: only the formed part is solid. Overlapping the disc in
+       an unformed region marks a phase-through instead of a crash. */
+    if(Math.abs(distAhead) < o.radius*.9){
+      const dxy = Math.hypot(px-o.x, py-o.y);
+      if(dxy < o.radius*.92){
+        if(formedAt(o, px, py)){ gameOver(o.name); return; }
+        o.phased = true;
       }
     }
     if(!o.passed && distAhead < 0){  /* obstacle plane crossed */
       o.passed = true;
       const dxy = Math.hypot(px-o.x, py-o.y);
-      if(dxy < o.radius + 2.6){ bonus += 50; showFloater("+50 NEAR MISS"); AudioSys.nearMiss(); }
+      if(o.phased){
+        const pts = 75*mult; bonus += pts;
+        showFloater("👻 PHASED +" + pts + (mult>1 ? " (×"+mult+")" : ""));
+        AudioSys.nearMiss();
+      } else if(dxy < o.radius + 2.6){
+        const pts = 50*mult; bonus += pts;
+        showFloater("+" + pts + " NEAR MISS" + (mult>1 ? " (×"+mult+")" : ""));
+        AudioSys.nearMiss();
+      }
     }
-    if(o.state==="solid" && Math.abs(distAhead) < o.radius*.9){
-      const dxy = Math.hypot(px-o.x, py-o.y);
-      if(dxy < o.radius*.92){ gameOver(o.name); return; }
-    }
-    if(distAhead < -30){ scene.remove(o.group); obstacles.splice(i,1); }
+    if(distAhead < -30){ scene.remove(o.parent); obstacles.splice(i,1); }
   }
 
   /* tunnel recycle + particles drift */
@@ -696,6 +776,7 @@ function step(dt){
   $("uiScore").textContent = scoreNow();
   $("uiSpeed").textContent = Math.round(speed*3.6);
   $("uiSection").textContent = section;
+  $("uiFlow").textContent = "×" + mult;
 }
 function frame(ts){
   requestAnimationFrame(frame);
