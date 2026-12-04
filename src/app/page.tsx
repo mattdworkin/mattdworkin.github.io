@@ -174,10 +174,6 @@ export default function Home() {
       <section id="projects" className="py-10 border-t border-white/10 scroll-mt-24" data-reveal>
         <div className="mb-7">
           <h2 className="text-3xl md:text-4xl font-semibold uppercase tracking-[0.03em]">Featured Projects</h2>
-          <p className="mt-3 max-w-3xl text-muted-foreground">
-            Some projects focused on verification, testing infrastructure, and practical product engineering I&apos;m
-            proud of.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
