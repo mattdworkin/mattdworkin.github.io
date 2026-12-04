@@ -33,6 +33,7 @@ export const projects: Project[] = [
       "Metrics-only stock screener: finds small/mid-cap names with P/S under 2x, net cash, and revenue growth on a sideways-to-slowly-rising chart — no news, no hype. Keeps a permanent ledger of every stock that has ever passed: first-flagged date and price, % since flag, and which criterion knocked it out. FastAPI; seeded from live screen runs (11 tickers flagged, 6 currently passing).",
     tags: ["Python", "FastAPI"],
     githubUrl: "https://github.com/mattdworkin/smart-trade-advisor",
+    liveUrl: "https://prerun-app.onrender.com",
     featured: true,
   },
   {

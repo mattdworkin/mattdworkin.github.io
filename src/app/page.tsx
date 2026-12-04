@@ -43,6 +43,7 @@ const projectShowcase: ProjectShowcase[] = [
     stack: ["FastAPI", "Python"],
     signals: ["Metrics-only — no news, no hype", "Permanent pass ledger", "11 tickers flagged · 6 currently passing"],
     links: [
+      { label: "Live App", href: "https://prerun-app.onrender.com" },
       { label: "GitHub", href: "https://github.com/mattdworkin/smart-trade-advisor" },
     ],
   },
