@@ -17,7 +17,7 @@ const topFiveLists = [
   },
   {
     title: "Top 5 Video Games",
-    items: ["Middle-Earth: Shadow of War", "Overwatch", "Rainbow Six Seige", "Minecraft", "Fortnite"],
+    items: ["Middle-Earth: Shadow of War", "Overwatch", "Rainbow Six Siege", "Minecraft", "Fortnite"],
   },
   {
     title: "Top 5 Directors",
