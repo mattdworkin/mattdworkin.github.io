@@ -179,8 +179,8 @@
     <div class="howto">
       🛩️ You fly forward automatically — <b>steer to dodge everything</b>.<br>
       🖱️ <b>Drag</b> to steer &nbsp;•&nbsp; ⌨️ <b>WASD / arrow keys</b> &nbsp;•&nbsp; 📱 <b>On-screen pad</b> (hold to steer)<br>
-      ⚠️ Objects <b>materialize in patterns</b> — left-to-right, top-down, center-out… The <b>solid part kills</b>; the <b>ghost part you can fly through</b>.<br>
-      👻 Fly through the unformed side for a <b>PHASE bonus</b> — if you're running out of time to dodge, clip the side that hasn't formed yet.<br>
+      ⚠️ Objects <b>materialize in patterns</b>: <b style="color:#2dffe0">CYAN = fly through</b> • <b style="color:#ff3355">RED = solid, deadly</b> • <b>bright line</b> = the edge between • <b style="color:#ffb020">AMBER</b> = still safe, closing fast.<br>
+      👻 Put your <b>aim ring</b> on the unformed side for a <b>PHASE bonus</b>. All red? Dodge it.<br>
       🔥 Keep moving to build <b>FLOW</b> — it multiplies your bonuses up to ×5. Sit still and it drains.<br>
       💯 Near miss <b>+50</b> • Phase <b>+75</b> • Section clear <b>+100</b> • One solid hit and you're wrecked.
     </div>
@@ -452,7 +452,28 @@ const BUILDERS = [
     g.add(M(SPH(.28), 0xffffff, 0,6.15,0));
     return g; }}
 ];
-const HOLO_MAT = new THREE.MeshBasicMaterial({color:0x22d3ee, wireframe:true, transparent:true, opacity:.85});
+
+/* ---------------- Obstacle visual language ----------------
+   CYAN (amber when nearly closed) = unformed, safe to phase through.
+   RED = formed, deadly. Bright bar = the sweep front between them.
+   All of it ignores fog, so it reads from the moment an obstacle spawns. */
+const SAFE_COL = new THREE.Color(0x2dffe0), CLOSING_COL = new THREE.Color(0xffb020), DEADLY_HEX = 0xff3355;
+const HIT_R = .92, HIT_Z = .9;               // collision disc radius / half-depth, × obstacle radius
+const DISC_GEO = new THREE.CircleGeometry(1,48), RING_GEO = new THREE.RingGeometry(.94,1,64), BAR_GEO = BOX(1,1,.12);
+const FRONT_MAT = new THREE.MeshBasicMaterial({color:0xfff6c8, fog:false});
+/* Edge outlines depend only on shape parameters, so they're cached and shared
+   across spawns (a small fixed set; never disposed). */
+const edgeCache = new Map();
+function edgesOf(geo){
+  const key = geo.type + JSON.stringify(geo.parameters);
+  if(!edgeCache.has(key)) edgeCache.set(key, new THREE.EdgesGeometry(geo, 12));
+  return edgeCache.get(key);
+}
+/* Aim ring: the camera trails the ship's true position, so screen center is
+   not where you are. This marks the exact point the collision check uses. */
+const reticle = new THREE.Mesh(new THREE.RingGeometry(.72,1,32),
+  new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.8, fog:false, depthTest:false, depthWrite:false}));
+reticle.renderOrder = 10; reticle.visible = false; scene.add(reticle);
 
 /* ---------------- Game state ---------------- */
 const SECTION_LEN = 500, SPAWN_DIST = 235;
@@ -461,7 +482,7 @@ let px=0, py=9, pvx=0, pvy=0, pz=0;         // player position / velocity
 let speed=0, distance=0, bonus=0, section=1, nextSectionAt=SECTION_LEN;
 let nextSpawnAt=30, camRoll=0, shake=0, lastTs=0, bannerTimer=null, elapsed=0;
 let flow=0, mult=1;   /* flow 0..100 builds while moving; mult = 1..5 bonus multiplier */
-const obstacles = [];            // {group, meshes, radius, x, y, state, passed, name}
+const obstacles = [];            // see spawnObstacle for the record shape
 const keys = {}, pad = {left:false,right:false,up:false,down:false};
 let drag = null;
 
@@ -480,9 +501,9 @@ function showFloater(txt){
 
 /* ---------------- Obstacles ----------------
    Each obstacle materializes progressively in a pattern (left-to-right,
-   right-to-left, top-down, bottom-up, diagonal, center-out). A wireframe
-   ghost always shows the full shape; the solid copy is revealed behind a
-   sweeping clip plane. Only the formed part can kill — the unformed part
+   right-to-left, top-down, bottom-up, diagonal, center-out). The full
+   outline is always drawn, cyan where unformed and red where formed; the
+   solid copy is revealed behind a sweeping clip plane. Only the formed part can kill — the unformed part
    can be flown through for a PHASE bonus. Patterns are defined in world
    cross-section space, so they read the same no matter how the object spins. */
 let spawnCount = 0;
@@ -502,6 +523,59 @@ function updatePlanes(o){
       P[3].normal.set(0,1,0);  P[3].constant = -(o.y - f);
       break; }
   }
+  /* the ghost gets the exact complement of the formed region */
+  P.forEach((pl,i)=>o.invPlanes[i].copy(pl).negate());
+}
+/* Per-obstacle look. Uses the same R/b/f boundary math as formedAt() — keep in sync. */
+function updateLook(o, distAhead){
+  if(o.sealed) return;
+  const R = o.radius + 1.3, p = o.progress, b = -R + 2*R*p, f = R*p, hr = o.radius*HIT_R;
+  /* how much of the collision disc has been swept; at 1 there is nowhere left to phase */
+  const danger = o.pattern==="out" ? f/hr : clamp((b + hr)/(2*hr), 0, 1);
+  if(danger >= 1 || p >= 1){
+    o.sealed = true;
+    o.safe.forEach(mt=>{ mt.visible = false; });
+    o.deadly.forEach(mt=>{ mt.clippingPlanes = null; });
+    o.bars.forEach(m=>{ m.visible = false; });
+    return;
+  }
+  const warn = clamp((danger - .5)/.4, 0, 1), fade = 1 - .5*clamp((danger - .8)/.2, 0, 1);
+  const pulse = .925 + .075*Math.sin(elapsed*10);
+  o.safe.forEach(mt=>{
+    mt.color.lerpColors(SAFE_COL, CLOSING_COL, warn);
+    mt.opacity = mt.userData.base*fade*pulse;
+  });
+  /* sweep front: thickened with distance so it stays legible from afar */
+  const t = clamp(distAhead*.006, .14, .7);
+  const bar = (i,x,y,w,h,rot)=>{
+    const m = o.bars[i];
+    m.visible = w > .01 && h > .01;
+    m.position.set(x,y,0); m.scale.set(Math.max(w,.01),Math.max(h,.01),1); m.rotation.z = rot||0;
+  };
+  const len = 2*Math.sqrt(Math.max(0, R*R - b*b));
+  switch(o.pattern){
+    case "lr":   bar(0,  b,0, t,len); break;
+    case "rl":   bar(0, -b,0, t,len); break;
+    case "tb":   bar(0, 0,-b, len,t); break;
+    case "bt":   bar(0, 0, b, len,t); break;
+    case "diag": bar(0, b*.7071,b*.7071, len,t, -Math.PI/4); break;
+    case "out":  bar(0,-f,0, t,2*f); bar(1,f,0, t,2*f); bar(2,0,-f, 2*f,t); bar(3,0,f, 2*f,t); break;
+  }
+}
+/* Ring at the ship's position, drawn at the next obstacle's depth. Within 70m
+   it turns red/cyan for what formedAt() says about that spot right now. */
+function updateReticle(){
+  let target = null, ahead = Infinity;
+  obstacles.forEach(o=>{
+    const d = pz - o.parent.position.z;
+    if(d > -o.radius*HIT_Z && d < ahead){ ahead = d; target = o; }
+  });
+  const d = target ? clamp(ahead - target.radius*HIT_Z, 4, 70) : 70;
+  reticle.visible = true;
+  reticle.position.set(px, py, pz - d);
+  reticle.scale.setScalar(d*.028);
+  const inDisc = target && ahead < 70 && Math.hypot(px-target.x, py-target.y) < target.radius*HIT_R;
+  reticle.material.color.set(!inDisc ? 0xffffff : formedAt(target, px, py) ? DEADLY_HEX : SAFE_COL);
 }
 function formedAt(o, x, y){
   if(o.progress >= 1) return true;
@@ -516,20 +590,45 @@ function formedAt(o, x, y){
   }
   return true;
 }
-function spawnObstacle(zOverride){
+function spawnObstacle(zOverride, quiet){
   const def = BUILDERS[Math.floor(Math.random()*BUILDERS.length)];
   const solid = def.build();
-  const ghost = solid.clone();
-  ghost.traverse(m=>{ if(m.isMesh) m.material = HOLO_MAT; });
   const parent = new THREE.Group();
-  parent.add(solid); parent.add(ghost);
+  parent.add(solid);
   const pattern = PATTERNS[Math.floor(Math.random()*PATTERNS.length)];
-  const planes = pattern === "out"
-    ? [new THREE.Plane(), new THREE.Plane(), new THREE.Plane(), new THREE.Plane()]
-    : [new THREE.Plane()];
-  const mats = new Set();
-  solid.traverse(m=>{ if(m.isMesh) mats.add(m.material); });
-  mats.forEach(mt=>{ mt.clippingPlanes = planes; });
+  const planes = Array.from({length: pattern === "out" ? 4 : 1}, ()=>new THREE.Plane());
+  const invPlanes = planes.map(()=>new THREE.Plane());
+  const mats = new Set(), parts = [];
+  solid.traverse(m=>{ if(m.isMesh){ mats.add(m.material); parts.push(m); } });
+  mats.forEach(mt=>{
+    mt.clippingPlanes = planes;
+    mt.polygonOffset = true; mt.polygonOffsetFactor = 1; mt.polygonOffsetUnits = 1;  /* keep outlines crisp on the surface */
+  });
+  /* Per-obstacle overlay materials (disposed in removeObstacle). clipIntersection
+     makes the center-out ghost "everything outside the box". */
+  const safeMat = (T,opacity)=>{
+    const mt = new T({color:SAFE_COL, transparent:true, opacity, fog:false, depthWrite:false,
+                      clippingPlanes:invPlanes, clipIntersection:true});
+    mt.userData.base = opacity; return mt;
+  };
+  const deadlyMat = (T,opacity)=>new T({color:DEADLY_HEX, transparent:true, opacity, fog:false, depthWrite:false, clippingPlanes:planes});
+  const LB = THREE.LineBasicMaterial, MB = THREE.MeshBasicMaterial;
+  const safe = [safeMat(LB,1), safeMat(MB,.12), safeMat(MB,.95)];           /* line, fill, ring */
+  const deadly = [deadlyMat(LB,1), deadlyMat(MB,.22), deadlyMat(MB,.95)];
+  const like = (obj,m)=>{ obj.position.copy(m.position); obj.quaternion.copy(m.quaternion); obj.scale.copy(m.scale); parent.add(obj); };
+  parts.forEach(m=>{
+    const eg = edgesOf(m.geometry);
+    like(new THREE.Mesh(m.geometry, safe[1]), m);
+    like(new THREE.LineSegments(eg, safe[0]), m);
+    like(new THREE.LineSegments(eg, deadly[0]), m);
+  });
+  /* Hit marker: the true collision disc, split by the sweep front. Doesn't spin,
+     and sits where the collision zone begins. */
+  const marker = new THREE.Group(), hr = def.radius*HIT_R;
+  [safe,deadly].forEach(set=>[[DISC_GEO,set[1]],[RING_GEO,set[2]]].forEach(p=>{
+    const m = new THREE.Mesh(p[0],p[1]); m.scale.set(hr,hr,1); marker.add(m);
+  }));
+  const bars = planes.map(()=>{ const m = new THREE.Mesh(BAR_GEO, FRONT_MAT); m.visible = false; marker.add(m); return m; });
   /* Cover the full flyable cross-section: centers may sit within a fraction
      of the obstacle's own radius of the walls, so no corner is out of reach. */
   const inset = clamp(def.radius*0.45, 0.8, 1.6);
@@ -545,8 +644,8 @@ function spawnObstacle(zOverride){
   }
   parent.position.set(x, y-3.4, pz - SPAWN_DIST - (zOverride||0));
   parent.rotation.y = rand(0, Math.PI*2);
-  parent.scale.setScalar(.55);
-  scene.add(parent);
+  marker.position.set(x, y, parent.position.z + def.radius*HIT_Z);
+  scene.add(parent); scene.add(marker);
   /* Materialization pace varies per obstacle. ~30% are fast: they finish
      forming 5–40m before arrival, so they're a pure dodge. The other ~70%
      are slow: at pass time they're only 45–80% formed, so a large part is
@@ -555,17 +654,33 @@ function spawnObstacle(zOverride){
      target progress-at-pass (pPass). */
   const pPass = rand(0.45, 0.8);
   const completeAt = Math.random() < 0.3 ? rand(5, 40) : SPAWN_DIST - SPAWN_DIST/pPass;
-  const ob = {parent, ghost, planes, mats:[...mats], pattern,
+  const ob = {parent, marker, bars, safe, deadly, parts, planes, invPlanes, mats:[...mats], pattern, sealed:false,
               radius:def.radius, x, y, name:def.name,
               state:"forming", passed:false, phased:false, progress:0,
               completeAt: completeAt, spin:rand(-.5,.5)};
   updatePlanes(ob);
   obstacles.push(ob);
+  if(quiet) return;
   showBanner("⚠ MATERIALIZING", def.name, false, 1300);
   AudioSys.zap();
 }
+const spawnGap = ()=> clamp(58 - (section-1)*3.2 - elapsed*.06, 27, 58)*rand(.8,1.25);
+/* Fill the field at run start so outlines are there on the first frame. Same
+   spacing as live spawns, which carry on seamlessly from the last one. */
+const FIRST_OBSTACLE = 170;
+function populateField(){
+  spawnCount = 0;                /* keeps the 4th-spawn hunter out of the short-notice opening */
+  let d = FIRST_OBSTACLE;
+  for(; d < SPAWN_DIST; d += spawnGap()) spawnObstacle(d - SPAWN_DIST, true);
+  nextSpawnAt = d - SPAWN_DIST;
+}
+function removeObstacle(o){
+  scene.remove(o.parent); scene.remove(o.marker);
+  o.parts.forEach(m=>m.geometry.dispose());
+  [...o.mats, ...o.safe, ...o.deadly].forEach(mt=>mt.dispose());
+}
 function clearObstacles(){
-  obstacles.forEach(o=>scene.remove(o.parent));
+  obstacles.forEach(removeObstacle);
   obstacles.length=0;
 }
 
@@ -628,7 +743,10 @@ function startGame(){
   AudioSys.init();
   clearObstacles();
   px=0; py=9; pvx=0; pvy=0; pz=0; speed=32; distance=0; bonus=0;
-  section=1; nextSectionAt=SECTION_LEN; nextSpawnAt=25; elapsed=0; shake=0; flow=0; mult=1;
+  section=1; nextSectionAt=SECTION_LEN; elapsed=0; shake=0; flow=0; mult=1;
+  /* recycling only ever moves frames forward, so a restart must bring them back */
+  tunnelSegs.forEach((s,i)=>{ s.position.z = -i*25; });
+  populateField();   /* also sets nextSpawnAt */
   mode="playing";
   $("ovStart").classList.add("hidden"); $("ovOver").classList.add("hidden"); $("ovPause").classList.add("hidden");
   $("hud").classList.add("on");
@@ -709,8 +827,7 @@ function step(dt){
   /* spawn by distance so spacing stays fair as speed rises */
   if(distance >= nextSpawnAt){
     spawnObstacle();
-    const gap = clamp(58 - (section-1)*3.2 - elapsed*.06, 27, 58);
-    nextSpawnAt = distance + gap*rand(.8,1.25);
+    nextSpawnAt = distance + spawnGap();
   }
   /* section clear */
   if(distance >= nextSectionAt){
@@ -730,21 +847,18 @@ function step(dt){
          forming at its own point — some just before you arrive, some
          just after you pass, so the unformed side is a real option */
       o.progress = clamp((SPAWN_DIST - distAhead) / (SPAWN_DIST - o.completeAt), 0, 1);
-      o.parent.scale.setScalar(.55 + .45*Math.min(1, o.progress/.35));
       updatePlanes(o);
-      HOLO_MAT.opacity = .55 + .3*Math.sin(elapsed*10);
+      updateLook(o, distAhead);
       if(o.progress >= 1){
         o.state="solid";
-        o.parent.scale.setScalar(1);
-        o.ghost.visible = false;
         o.mats.forEach(mt=>{ mt.clippingPlanes = null; });
       }
     }
     /* collision: only the formed part is solid. Overlapping the disc in
        an unformed region marks a phase-through instead of a crash. */
-    if(Math.abs(distAhead) < o.radius*.9){
+    if(Math.abs(distAhead) < o.radius*HIT_Z){
       const dxy = Math.hypot(px-o.x, py-o.y);
-      if(dxy < o.radius*.92){
+      if(dxy < o.radius*HIT_R){
         if(formedAt(o, px, py)){ gameOver(o.name); return; }
         o.phased = true;
       }
@@ -762,7 +876,7 @@ function step(dt){
         AudioSys.nearMiss();
       }
     }
-    if(distAhead < -30){ scene.remove(o.parent); obstacles.splice(i,1); }
+    if(distAhead < -30){ removeObstacle(o); obstacles.splice(i,1); }
   }
 
   /* tunnel recycle + particles drift */
@@ -778,6 +892,7 @@ function step(dt){
   camera.rotation.set(pvy*.004, -pvx*.004, camRoll);
   camera.fov = 78 + (speed-32)*.16; camera.updateProjectionMatrix();
   glow.position.set(px, py, pz-6);
+  updateReticle();
   AudioSys.humSet(speed*3.6);
 
   /* HUD */
@@ -791,6 +906,7 @@ function frame(ts){
   const dt = Math.min(.05, (ts-lastTs)/1000 || .016); lastTs = ts;
   if(mode==="playing") step(dt);
   else { /* idle menu drift */
+    reticle.visible = false;
     camera.position.set(Math.sin(ts*.0002)*2, 9+Math.sin(ts*.0003)*1.2, (ts*.004)%25);
     camera.lookAt(0,9,camera.position.z-30);
     tunnelSegs.forEach(s=>{ if(s.position.z - camera.position.z > 25) s.position.z -= 25*tunnelSegs.length; });
