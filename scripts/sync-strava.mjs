@@ -265,9 +265,9 @@ async function main() {
       !clientSecret && "STRAVA_CLIENT_SECRET",
       !refreshToken && "STRAVA_REFRESH_TOKEN",
     ].filter(Boolean).join(", ");
-    if (process.env.CI && isPlaceholderSummary(existing)) {
-      throw new Error(`Strava sync cannot run: missing GitHub secret(s): ${missing}. Dashboard would ship the placeholder summary.`);
-    }
+    // Missing secrets are a config problem, but they must not block the
+    // Pages deploy: warn loudly and ship the existing summary instead.
+    console.warn(`::warning::Strava sync skipped: missing GitHub secret(s): ${missing}. Keeping existing summary; dashboard may show placeholder data.`);
     if (!existing) {
       await writeSummary(buildDefaultSummary());
       console.log(`Created default public/strava-summary.json (missing ${missing}).`);
@@ -380,13 +380,20 @@ async function main() {
     console.log(`Synced Strava summary: ${runs.length} runs processed.`);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (existing && !isPlaceholderSummary(existing)) {
-      console.warn(`::warning::Strava sync failed. Keeping existing summary. ${message}`);
-      return;
-    }
-    // No real data to fall back on: fail loudly instead of shipping the placeholder.
-    console.error(`::error::Strava sync failed and no real summary exists yet. ${message}`);
-    throw error;
+    // Strava-side failures (e.g. 403 Application Status Inactive during the
+    // subscriber-only transition) must not block the Pages deploy. Log
+    // loudly so the cause stays visible in Actions, keep the existing
+    // summary, and exit 0. Only unexpected code errors outside this block
+    // (handled by main().catch below) fail the step.
+    const hint = /"code":"Inactive"|Status.*Inactive/.test(message)
+      ? " Strava reports the API application Status is Inactive server-side (likely the subscriber-only transition); reactivate/subscribe or re-authorize to restore sync."
+      : "";
+    const fallback = existing && !isPlaceholderSummary(existing)
+      ? "Keeping existing summary."
+      : "No real summary exists yet; dashboard will show placeholder data.";
+    console.warn(`::warning::Strava sync failed. ${fallback}${hint} ${message}`);
+    console.error(`Strava sync error (non-blocking): ${message}`);
+    return;
   }
 }
 
