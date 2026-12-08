@@ -16,6 +16,7 @@ export const experience = [
     date: "Aug 2026 - Present",
     highlights: [
       "Software engineer in the Strategic Missions organization (Space & Mission Systems), building software for mission-critical system modeling and data integration.",
+      "Developing embedded C++ software for unmanned systems.",
     ],
   },
   {
