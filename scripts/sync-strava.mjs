@@ -248,6 +248,10 @@ async function fetchActivities(accessToken) {
   return all;
 }
 
+function isPlaceholderSummary(summary) {
+  return !summary || !summary.athlete?.id || summary.generated_at?.startsWith("1970-");
+}
+
 async function main() {
   const clientId = process.env.STRAVA_CLIENT_ID;
   const clientSecret = process.env.STRAVA_CLIENT_SECRET;
@@ -255,11 +259,19 @@ async function main() {
   const existing = await readExistingSummary();
 
   if (!clientId || !clientSecret || !refreshToken) {
+    const missing = [
+      !clientId && "STRAVA_CLIENT_ID",
+      !clientSecret && "STRAVA_CLIENT_SECRET",
+      !refreshToken && "STRAVA_REFRESH_TOKEN",
+    ].filter(Boolean).join(", ");
+    if (process.env.CI && isPlaceholderSummary(existing)) {
+      throw new Error(`Strava sync cannot run: missing GitHub secret(s): ${missing}. Dashboard would ship the placeholder summary.`);
+    }
     if (!existing) {
       await writeSummary(buildDefaultSummary());
-      console.log("Created default public/strava-summary.json (missing Strava secrets).");
+      console.log(`Created default public/strava-summary.json (missing ${missing}).`);
     } else {
-      console.log("Skipped Strava sync (missing Strava secrets). Keeping existing summary.");
+      console.log(`Skipped Strava sync (missing ${missing}). Keeping existing summary.`);
     }
     return;
   }
@@ -288,6 +300,25 @@ async function main() {
 
     if (!accessToken) {
       throw new Error("Strava token refresh response did not include access_token.");
+    }
+
+    const grantedScope = String(tokenData.scope || "");
+    console.log(`Strava token refreshed. Granted scope: ${grantedScope || "(not reported)"}`);
+    if (grantedScope && !/(^|[ ,])activity:read(_all)?($|[ ,])/.test(grantedScope)) {
+      throw new Error(`Strava token scope "${grantedScope}" lacks activity:read. Re-authorize the app with scope=activity:read and update STRAVA_REFRESH_TOKEN.`);
+    }
+
+    // Strava rotates refresh tokens: the old one dies once a new one is issued.
+    // Hand the rotated token to the workflow so it can persist it back to the
+    // STRAVA_REFRESH_TOKEN secret; never log the value itself.
+    if (tokenData.refresh_token && tokenData.refresh_token !== refreshToken) {
+      console.log("::add-mask::" + tokenData.refresh_token);
+      if (process.env.STRAVA_ROTATED_TOKEN_FILE) {
+        await writeFile(process.env.STRAVA_ROTATED_TOKEN_FILE, tokenData.refresh_token, { mode: 0o600 });
+        console.log("Strava issued a rotated refresh token; workflow will persist it to the STRAVA_REFRESH_TOKEN secret.");
+      } else {
+        console.warn("::warning::Strava issued a rotated refresh token but STRAVA_ROTATED_TOKEN_FILE is unset; update the STRAVA_REFRESH_TOKEN secret or the next sync will fail.");
+      }
     }
 
     const activities = await fetchActivities(accessToken);
@@ -347,10 +378,13 @@ async function main() {
     await writeSummary(summary);
     console.log(`Synced Strava summary: ${runs.length} runs processed.`);
   } catch (error) {
-    if (existing) {
-      console.warn(`Strava sync failed. Keeping existing summary. ${error instanceof Error ? error.message : String(error)}`);
+    const message = error instanceof Error ? error.message : String(error);
+    if (existing && !isPlaceholderSummary(existing)) {
+      console.warn(`::warning::Strava sync failed. Keeping existing summary. ${message}`);
       return;
     }
+    // No real data to fall back on: fail loudly instead of shipping the placeholder.
+    console.error(`::error::Strava sync failed and no real summary exists yet. ${message}`);
     throw error;
   }
 }
