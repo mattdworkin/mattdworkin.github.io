@@ -16,7 +16,6 @@ export const experience = [
     date: "Aug 2026 - Present",
     highlights: [
       "Software engineer in the Strategic Missions organization (Space & Mission Systems), building software for mission-critical system modeling and data integration.",
-      "Joined full-time in August 2026 after graduating from Georgia Tech (B.S. Computer Science, Spring 2026) and completing L3Harris internships in software and FPGA electrical engineering.",
     ],
   },
   {
