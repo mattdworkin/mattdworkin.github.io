@@ -99,15 +99,6 @@ const projects = [
     ],
   },
   {
-    name: "Kalshi BTC 15-Minute Tracker",
-    link: "https://github.com/mattdworkin/kalshi-btc15-tracker",
-    date: "December 2026 - Present",
-    highlights: [
-      "Records every Kalshi BTC 15-minute interval into SQLite and paper-trades fixed-$100 entry strategies against observed prices, fees modeled, to measure profitability on real data",
-      "Python standard library only; simulation only, public market data, no orders",
-    ],
-  },
-  {
     name: "Ringil",
     link: "",
     date: "January 2026 - Present",
