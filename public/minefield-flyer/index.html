@@ -179,8 +179,8 @@
     <div class="howto">
       🛩️ You fly forward automatically — <b>steer to dodge everything</b>.<br>
       🖱️ <b>Drag</b> to steer &nbsp;•&nbsp; ⌨️ <b>WASD / arrow keys</b> &nbsp;•&nbsp; 📱 <b>On-screen pad</b> (hold to steer)<br>
-      ⚠️ Objects <b>materialize in patterns</b>: <b style="color:#2dffe0">CYAN = fly through</b> • <b style="color:#ff3355">RED = solid, deadly</b> • <b>bright line</b> = the edge between • <b style="color:#ffb020">AMBER</b> = still safe, closing fast.<br>
-      👻 Put your <b>aim ring</b> on the unformed side for a <b>PHASE bonus</b>. All red? Dodge it.<br>
+      ⚠️ Objects <b>materialize in patterns</b>: <b style="color:#2dffe0">CYAN</b> = fly through • <b style="color:#ffb020">AMBER</b> = still safe, closing fast • <b>SOLID</b> = deadly • <b>bright line</b> = the edge between.<br>
+      👻 Fly through the unformed side for a <b>PHASE bonus</b>. No cyan or amber left? Dodge it.<br>
       🔥 Keep moving to build <b>FLOW</b> — it multiplies your bonuses up to ×5. Sit still and it drains.<br>
       💯 Near miss <b>+50</b> • Phase <b>+75</b> • Section clear <b>+100</b> • One solid hit and you're wrecked.
     </div>
@@ -455,9 +455,10 @@ const BUILDERS = [
 
 /* ---------------- Obstacle visual language ----------------
    CYAN (amber when nearly closed) = unformed, safe to phase through.
-   RED = formed, deadly. Bright bar = the sweep front between them.
+   Solid fill with a muted slate outline = formed, deadly.
+   Bright bar = the sweep front between them.
    All of it ignores fog, so it reads from the moment an obstacle spawns. */
-const SAFE_COL = new THREE.Color(0x2dffe0), CLOSING_COL = new THREE.Color(0xffb020), DEADLY_HEX = 0xff3355;
+const SAFE_COL = new THREE.Color(0x2dffe0), CLOSING_COL = new THREE.Color(0xffb020), FORMED_HEX = 0x7c8799;
 const HIT_R = .92, HIT_Z = .9;               // collision disc radius / half-depth, × obstacle radius
 const DISC_GEO = new THREE.CircleGeometry(1,48), RING_GEO = new THREE.RingGeometry(.94,1,64), BAR_GEO = BOX(1,1,.12);
 const FRONT_MAT = new THREE.MeshBasicMaterial({color:0xfff6c8, fog:false});
@@ -469,11 +470,6 @@ function edgesOf(geo){
   if(!edgeCache.has(key)) edgeCache.set(key, new THREE.EdgesGeometry(geo, 12));
   return edgeCache.get(key);
 }
-/* Aim ring: the camera trails the ship's true position, so screen center is
-   not where you are. This marks the exact point the collision check uses. */
-const reticle = new THREE.Mesh(new THREE.RingGeometry(.72,1,32),
-  new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.8, fog:false, depthTest:false, depthWrite:false}));
-reticle.renderOrder = 10; reticle.visible = false; scene.add(reticle);
 
 /* ---------------- Game state ---------------- */
 const SECTION_LEN = 500, SPAWN_DIST = 235;
@@ -502,9 +498,9 @@ function showFloater(txt){
 /* ---------------- Obstacles ----------------
    Each obstacle materializes progressively in a pattern (left-to-right,
    right-to-left, top-down, bottom-up, diagonal, center-out). The full
-   outline is always drawn, cyan where unformed and red where formed; the
-   solid copy is revealed behind a sweeping clip plane. Only the formed part can kill — the unformed part
-   can be flown through for a PHASE bonus. Patterns are defined in world
+   outline is always drawn, cyan where unformed and muted slate where formed;
+   the solid copy is revealed behind a sweeping clip plane. Only the formed
+   part can kill — the unformed part can be flown through for a PHASE bonus. Patterns are defined in world
    cross-section space, so they read the same no matter how the object spins. */
 let spawnCount = 0;
 const PATTERNS = ["lr","rl","tb","bt","diag","out"];
@@ -535,7 +531,8 @@ function updateLook(o, distAhead){
   if(danger >= 1 || p >= 1){
     o.sealed = true;
     o.safe.forEach(mt=>{ mt.visible = false; });
-    o.deadly.forEach(mt=>{ mt.clippingPlanes = null; });
+    /* nowhere left to phase, so show the whole thing solid */
+    [...o.mats, ...o.formed].forEach(mt=>{ mt.clippingPlanes = null; });
     o.bars.forEach(m=>{ m.visible = false; });
     return;
   }
@@ -561,21 +558,6 @@ function updateLook(o, distAhead){
     case "diag": bar(0, b*.7071,b*.7071, len,t, -Math.PI/4); break;
     case "out":  bar(0,-f,0, t,2*f); bar(1,f,0, t,2*f); bar(2,0,-f, 2*f,t); bar(3,0,f, 2*f,t); break;
   }
-}
-/* Ring at the ship's position, drawn at the next obstacle's depth. Within 70m
-   it turns red/cyan for what formedAt() says about that spot right now. */
-function updateReticle(){
-  let target = null, ahead = Infinity;
-  obstacles.forEach(o=>{
-    const d = pz - o.parent.position.z;
-    if(d > -o.radius*HIT_Z && d < ahead){ ahead = d; target = o; }
-  });
-  const d = target ? clamp(ahead - target.radius*HIT_Z, 4, 70) : 70;
-  reticle.visible = true;
-  reticle.position.set(px, py, pz - d);
-  reticle.scale.setScalar(d*.028);
-  const inDisc = target && ahead < 70 && Math.hypot(px-target.x, py-target.y) < target.radius*HIT_R;
-  reticle.material.color.set(!inDisc ? 0xffffff : formedAt(target, px, py) ? DEADLY_HEX : SAFE_COL);
 }
 function formedAt(o, x, y){
   if(o.progress >= 1) return true;
@@ -611,23 +593,23 @@ function spawnObstacle(zOverride, quiet){
                       clippingPlanes:invPlanes, clipIntersection:true});
     mt.userData.base = opacity; return mt;
   };
-  const deadlyMat = (T,opacity)=>new T({color:DEADLY_HEX, transparent:true, opacity, fog:false, depthWrite:false, clippingPlanes:planes});
+  const formedMat = (T,opacity)=>new T({color:FORMED_HEX, transparent:true, opacity, fog:false, depthWrite:false, clippingPlanes:planes});
   const LB = THREE.LineBasicMaterial, MB = THREE.MeshBasicMaterial;
   const safe = [safeMat(LB,1), safeMat(MB,.12), safeMat(MB,.95)];           /* line, fill, ring */
-  const deadly = [deadlyMat(LB,1), deadlyMat(MB,.22), deadlyMat(MB,.95)];
+  const formed = [formedMat(LB,.5), formedMat(MB,.35)];                     /* line, ring; the solid copy is the fill */
   const like = (obj,m)=>{ obj.position.copy(m.position); obj.quaternion.copy(m.quaternion); obj.scale.copy(m.scale); parent.add(obj); };
   parts.forEach(m=>{
     const eg = edgesOf(m.geometry);
     like(new THREE.Mesh(m.geometry, safe[1]), m);
     like(new THREE.LineSegments(eg, safe[0]), m);
-    like(new THREE.LineSegments(eg, deadly[0]), m);
+    like(new THREE.LineSegments(eg, formed[0]), m);
   });
   /* Hit marker: the true collision disc, split by the sweep front. Doesn't spin,
      and sits where the collision zone begins. */
   const marker = new THREE.Group(), hr = def.radius*HIT_R;
-  [safe,deadly].forEach(set=>[[DISC_GEO,set[1]],[RING_GEO,set[2]]].forEach(p=>{
+  [[DISC_GEO,safe[1]],[RING_GEO,safe[2]],[RING_GEO,formed[1]]].forEach(p=>{
     const m = new THREE.Mesh(p[0],p[1]); m.scale.set(hr,hr,1); marker.add(m);
-  }));
+  });
   const bars = planes.map(()=>{ const m = new THREE.Mesh(BAR_GEO, FRONT_MAT); m.visible = false; marker.add(m); return m; });
   /* Cover the full flyable cross-section: centers may sit within a fraction
      of the obstacle's own radius of the walls, so no corner is out of reach. */
@@ -654,7 +636,7 @@ function spawnObstacle(zOverride, quiet){
      target progress-at-pass (pPass). */
   const pPass = rand(0.45, 0.8);
   const completeAt = Math.random() < 0.3 ? rand(5, 40) : SPAWN_DIST - SPAWN_DIST/pPass;
-  const ob = {parent, marker, bars, safe, deadly, parts, planes, invPlanes, mats:[...mats], pattern, sealed:false,
+  const ob = {parent, marker, bars, safe, formed, parts, planes, invPlanes, mats:[...mats], pattern, sealed:false,
               radius:def.radius, x, y, name:def.name,
               state:"forming", passed:false, phased:false, progress:0,
               completeAt: completeAt, spin:rand(-.5,.5)};
@@ -677,7 +659,7 @@ function populateField(){
 function removeObstacle(o){
   scene.remove(o.parent); scene.remove(o.marker);
   o.parts.forEach(m=>m.geometry.dispose());
-  [...o.mats, ...o.safe, ...o.deadly].forEach(mt=>mt.dispose());
+  [...o.mats, ...o.safe, ...o.formed].forEach(mt=>mt.dispose());
 }
 function clearObstacles(){
   obstacles.forEach(removeObstacle);
@@ -892,7 +874,6 @@ function step(dt){
   camera.rotation.set(pvy*.004, -pvx*.004, camRoll);
   camera.fov = 78 + (speed-32)*.16; camera.updateProjectionMatrix();
   glow.position.set(px, py, pz-6);
-  updateReticle();
   AudioSys.humSet(speed*3.6);
 
   /* HUD */
@@ -906,7 +887,6 @@ function frame(ts){
   const dt = Math.min(.05, (ts-lastTs)/1000 || .016); lastTs = ts;
   if(mode==="playing") step(dt);
   else { /* idle menu drift */
-    reticle.visible = false;
     camera.position.set(Math.sin(ts*.0002)*2, 9+Math.sin(ts*.0003)*1.2, (ts*.004)%25);
     camera.lookAt(0,9,camera.position.z-30);
     tunnelSegs.forEach(s=>{ if(s.position.z - camera.position.z > 25) s.position.z -= 25*tunnelSegs.length; });
