@@ -96,7 +96,10 @@ const projectShowcase: ProjectShowcase[] = [
       "Paper-trading experiment that records every Kalshi BTC 15-minute interval in real time and runs fixed-$100 entry strategies against the observed prices — fees included — to measure whether any of them actually make money. Simulation only: public market data, no orders.",
     stack: ["Python", "SQLite", "Kalshi API"],
     signals: ["Every interval recorded", "Strategy P&L after fees", "Simulation only"],
-    links: [{ label: "GitHub", href: "https://github.com/mattdworkin/kalshi-btc15-tracker" }],
+    links: [
+      { label: "Live Dashboard", href: "https://kalshi-btc15-tracker.onrender.com" },
+      { label: "GitHub", href: "https://github.com/mattdworkin/kalshi-btc15-tracker" },
+    ],
   },
 ]
 
