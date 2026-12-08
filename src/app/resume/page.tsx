@@ -31,26 +31,6 @@ const experience = [
     ],
   },
   {
-    id: "l3harris-swe-part-time",
-    company: "L3Harris Technologies",
-    role: "Software Engineer Intern (Part-Time)",
-    location: "Remote",
-    date: "August 2025 - August 2026",
-    highlights: [
-      "Continued part-time with L3Harris through senior year at Georgia Tech before joining full-time as an Associate Software Engineer",
-    ],
-  },
-  {
-    id: "l3harris-firmware",
-    company: "L3Harris Technologies",
-    role: "Firmware Engineer Intern",
-    location: "Palm Bay, FL",
-    date: "August 2024 - May 2025",
-    highlights: [
-      "Firmware engineering internship during junior year at Georgia Tech, following the summer 2024 FPGA electrical engineering internship",
-    ],
-  },
-  {
     id: "l3harris-fpga",
     company: "L3Harris Technologies",
     role: "FPGA Electrical Engineer Intern",
@@ -103,11 +83,8 @@ const projects = [
     link: "",
     date: "January 2026 - Present",
     highlights: [
-      "Built a full-stack AI system Next.js 14, FastAPI and Supabase that converts unstructured proposal and specification documents into structured, queryable requirement and verification data",
-      "Engineered LLM pipelines with schema-enforced outputs, deterministic retries, and validation guards for extraction reliability",
-      "Implemented simulation pipelines using GHDL and Vivado to aggregate waveforms and coverage for decision-ready insights",
-      "Developed persistent traceability linking requirements, generated code, and verification outcomes to support reproducible analysis",
-      "Built data-dense React workflows for browsing requirement hierarchies, simulation artifacts, and verification results",
+      "Building an AI system in stealth — scope has expanded well beyond what it started as, with details intentionally under wraps for now",
+      "Full-stack product work spanning LLM pipelines, simulation, and verification workflows",
     ],
   },
   {
