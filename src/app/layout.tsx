@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google"
 import "./globals.css"
+import { AquariumBackground } from "@/components/AquariumBackground"
 import { Navigation } from "@/components/Navigation"
 import { Footer } from "@/components/Footer"
 
@@ -36,9 +37,12 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body className={`${spaceGrotesk.variable} ${ibmPlexMono.variable} font-sans`}>
-        <Navigation />
-        <main className="min-h-screen">{children}</main>
-        <Footer />
+        <AquariumBackground />
+        <div className="relative z-10">
+          <Navigation />
+          <main className="min-h-screen">{children}</main>
+          <Footer />
+        </div>
       </body>
     </html>
   )
