@@ -14,7 +14,7 @@ export type PacePoint = {
 }
 
 export type LatestRun = {
-  activity_id: number | null
+  activity_id: string | null
   name: string
   date: string
   distance_km: number
@@ -28,7 +28,7 @@ export type LatestRun = {
 export type StravaSummary = {
   generated_at: string
   athlete: {
-    id: number | null
+    id: string | null
     username: string | null
   }
   metrics: {
@@ -101,7 +101,7 @@ function parseSummary(input: unknown): StravaSummary {
   return {
     generated_at: toString(input.generated_at, defaultSummary.generated_at),
     athlete: {
-      id: toNumber(athleteInput.id, defaultSummary.athlete.id ?? 0) || null,
+      id: typeof athleteInput.id === "string" ? athleteInput.id : typeof athleteInput.id === "number" ? String(athleteInput.id) : null,
       username: typeof athleteInput.username === "string" ? athleteInput.username : null,
     },
     metrics: {
@@ -135,7 +135,7 @@ function parseSummary(input: unknown): StravaSummary {
       })
       .filter((entry): entry is PacePoint => entry !== null),
     latest_run: {
-      activity_id: toNumber(latestInput.activity_id, 0) || null,
+      activity_id: typeof latestInput.activity_id === "string" ? latestInput.activity_id : typeof latestInput.activity_id === "number" ? String(latestInput.activity_id) : null,
       name: toString(latestInput.name, "Latest run"),
       date: toString(latestInput.date, ""),
       distance_km: toNumber(latestInput.distance_km, 0),

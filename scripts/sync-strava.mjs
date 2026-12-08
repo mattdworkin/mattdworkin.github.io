@@ -101,7 +101,8 @@ function normalizeRun(activity) {
   const pace = distanceMeters > 0 ? movingSeconds / (distanceMeters / 1000) : 0;
 
   return {
-    id: Number(activity.id || 0),
+    // 64-bit IDs after 2027-06-01: prefer id_str, never round-trip through Number.
+    id: activity.id_str ?? (activity.id != null ? String(activity.id) : null),
     name: String(activity.name || "Run"),
     date: activity.start_date_local || activity.start_date || "",
     dateOnly: dateOnly(activity.start_date_local || activity.start_date || ""),
@@ -112,7 +113,7 @@ function normalizeRun(activity) {
     elevationMeters: Number(activity.total_elevation_gain || 0),
     averageSpeed: Number(activity.average_speed || 0),
     polyline: activity.map?.summary_polyline || null,
-    url: activity.id ? `https://www.strava.com/activities/${activity.id}` : null,
+    url: activity.id_str || activity.id ? `https://www.strava.com/activities/${activity.id_str ?? activity.id}` : null,
   };
 }
 
@@ -345,7 +346,7 @@ async function main() {
     const summary = {
       generated_at: new Date().toISOString(),
       athlete: {
-        id: tokenData.athlete?.id ?? null,
+        id: tokenData.athlete?.id_str ?? (tokenData.athlete?.id != null ? String(tokenData.athlete.id) : null),
         username: tokenData.athlete?.username ?? null,
       },
       metrics: {
