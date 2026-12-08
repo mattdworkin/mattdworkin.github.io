@@ -82,10 +82,7 @@ const projects = [
     name: "Ringil",
     link: "",
     date: "January 2026 - Present",
-    highlights: [
-      "Building an AI system in stealth — scope has expanded well beyond what it started as, with details intentionally under wraps for now",
-      "Full-stack product work spanning LLM pipelines, simulation, and verification workflows",
-    ],
+    highlights: ["Building."],
   },
   {
     name: "Poolerz",
