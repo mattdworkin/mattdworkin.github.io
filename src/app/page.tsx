@@ -28,20 +28,18 @@ const projectShowcase: ProjectShowcase[] = [
     id: "ringil",
     title: "Ringil",
     summary:
-      "Converts unstructured specification/proposal documents into structured requirements and verification traceability. Live at ringil.ai.",
+      "Full-stack AI system that converts unstructured specification/proposal documents into structured, queryable requirements and verification traceability.",
     stack: ["Next.js", "FastAPI", "Postgres/Supabase", "LLM extraction", "CI"],
     signals: ["Traceability", "Audit-ready outputs", "Deterministic pipelines"],
-    links: [
-      { label: "Website", href: "https://ringil.ai/" },
-    ],
+    links: [],
   },
   {
     id: "prerun",
     title: "PreRun",
     summary:
-      "Metrics-only stock screener: finds small/mid-cap names with P/S under 2x, net cash, and revenue growth on a sideways-to-slowly-rising chart — no news, no hype. Keeps a permanent ledger of every stock that has ever passed: first-flagged date and price, % since flag, and which criterion knocked it out.",
+      "Metrics-only stock screener: finds small/mid-cap names with P/S under 2x, net cash, and revenue growth on a sideways-to-slowly-rising chart — no news, no hype. Keeps a permanent ledger of every stock that has ever passed, runs a simulated paper portfolio off the pass list, and tracks a separate Names to Review watchlist against the same criteria.",
     stack: ["FastAPI", "Python"],
-    signals: ["Metrics-only — no news, no hype", "Permanent pass ledger", "11 tickers flagged · 6 currently passing"],
+    signals: ["Metrics-only — no news, no hype", "Permanent pass ledger", "Paper-portfolio simulation"],
     links: [
       { label: "Live App", href: "https://prerun-app.onrender.com" },
       { label: "GitHub", href: "https://github.com/mattdworkin/smart-trade-advisor" },
@@ -74,22 +72,31 @@ const projectShowcase: ProjectShowcase[] = [
     id: "minefield-flyer",
     title: "Minefield Flyer",
     summary:
-      "A first-person endless flyer in the browser: dodge giant materializing obstacles — a huge chair, a yeti, a mega semiconductor — and chase your high score.",
+      "A first-person endless flyer in the browser: dodge giant materializing obstacles — a huge chair, a yeti, a mega semiconductor — build your FLOW multiplier by keeping moving, and phase through obstacles that haven't fully formed yet for bonus points.",
     stack: ["Three.js", "JavaScript", "WebAudio"],
-    signals: ["First-person 3D", "Endless procedural course", "Persistent high score"],
+    signals: ["First-person 3D", "FLOW multiplier", "Phase-through bonuses"],
     links: [{ label: "Play", href: "/minefield-flyer/" }],
   },
   {
     id: "drone-forge",
     title: "DroneForge",
     summary:
-      "Generative drone designer: set a top speed, payload, or endurance target and it synthesizes the aircraft — prop size and pitch, motor count, battery chemistry — with REQ-numbered requirements, a priced bill of materials, and a feasibility verdict from buildable today to physics wall.",
+      "Generative drone designer: set a top speed, payload, or endurance target and it synthesizes the aircraft — prop size and pitch, motor count, battery chemistry — with REQ-numbered requirements, a priced bill of materials from a verified real-parts catalog, a 3D visualizer, and a feasibility verdict from buildable today to physics wall. Predictions validated against real manufacturer-spec builds, with the misses published.",
     stack: ["JavaScript", "Python", "Kalman Filtering"],
-    signals: ["Generative solver", "Priced BOM with real parts", "Feasibility verdicts"],
+    signals: ["Generative solver", "Real-parts catalog + 3D visualizer", "Validated against real builds"],
     links: [
       { label: "Website", href: "/drone-forge/" },
       { label: "GitHub", href: "https://github.com/mattdworkin/drone-forge" },
     ],
+  },
+  {
+    id: "kalshi-btc15-tracker",
+    title: "Kalshi BTC 15-Minute Tracker",
+    summary:
+      "Paper-trading experiment that records every Kalshi BTC 15-minute interval in real time and runs fixed-$100 entry strategies against the observed prices — fees included — to measure whether any of them actually make money. Simulation only: public market data, no orders.",
+    stack: ["Python", "SQLite", "Kalshi API"],
+    signals: ["Every interval recorded", "Strategy P&L after fees", "Simulation only"],
+    links: [{ label: "GitHub", href: "https://github.com/mattdworkin/kalshi-btc15-tracker" }],
   },
 ]
 

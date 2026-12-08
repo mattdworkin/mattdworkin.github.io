@@ -13,8 +13,8 @@ const experience = [
     location: "Palm Bay, FL: on-site",
     date: "August 2026 - Present",
     highlights: [
-      "Software engineer in the Strategic Missions organization (Space & Mission Systems), building high-assurance software for mission-critical systems",
-      "Joined full-time after graduating from Georgia Tech (B.S. Computer Science, Spring 2026) and completing two L3Harris internships",
+      "Software engineer in the Strategic Missions organization (Space & Mission Systems), building software for mission-critical system modeling and data integration",
+      "Joined full-time in August 2026 after graduating from Georgia Tech (B.S. Computer Science, Spring 2026) and completing L3Harris internships in software and FPGA electrical engineering",
     ],
   },
   {
@@ -28,6 +28,26 @@ const experience = [
       "Early adopter of company's VSCode AI coding tool, documented use cases and limitations that informed deployment strategy for enterprise-wide rollout",
       "Fixed critical API bugs for production release, standardizing HTTP status codes and parameter handling for Jenkins CI/CD pipeline",
       "Designed backend validation utilities and internal automation scripts in Python to support mission-system testing workflows",
+    ],
+  },
+  {
+    id: "l3harris-swe-part-time",
+    company: "L3Harris Technologies",
+    role: "Software Engineer Intern (Part-Time)",
+    location: "Remote",
+    date: "August 2025 - August 2026",
+    highlights: [
+      "Continued part-time with L3Harris through senior year at Georgia Tech before joining full-time as an Associate Software Engineer",
+    ],
+  },
+  {
+    id: "l3harris-firmware",
+    company: "L3Harris Technologies",
+    role: "Firmware Engineer Intern",
+    location: "Palm Bay, FL",
+    date: "August 2024 - May 2025",
+    highlights: [
+      "Firmware engineering internship during junior year at Georgia Tech, following the summer 2024 FPGA electrical engineering internship",
     ],
   },
   {
@@ -58,8 +78,38 @@ const experience = [
 
 const projects = [
   {
+    name: "PreRun",
+    link: "https://prerun-app.onrender.com",
+    date: "November 2026 - Present",
+    highlights: [
+      "Built a metrics-only stock screener (FastAPI) that runs a frozen screen over the broad US small/mid-cap universe every weekday: P/S under 2x, net cash, revenue growth, and a calm chart — no news or hype",
+      "Permanent history ledger records every stock that has ever passed, with first-flagged price and the criterion that knocked it out",
+      "Simulated paper portfolio replays ledger history deterministically ($5,000 entry buys, weekly DCA, two-day exit confirmation)",
+      "Names to Review view tracks a 62-ticker watchlist against the same criteria without mixing the rules",
+    ],
+  },
+  {
+    name: "DroneForge",
+    link: "https://matthewtdworkin.com/drone-forge/",
+    date: "December 2026 - Present",
+    highlights: [
+      "Generative drone designer: synthesizes prop size/pitch, motor count, cell count, and battery chemistry from speed, payload, and endurance targets, with a feasibility verdict from buildable today to physics wall",
+      "Priced bill of materials from a verified real-parts catalog, 3D visualizer, STL frame upload with fit checks, and STEP export",
+      "Published validation against real manufacturer-spec builds, including where the model misses",
+    ],
+  },
+  {
+    name: "Kalshi BTC 15-Minute Tracker",
+    link: "https://github.com/mattdworkin/kalshi-btc15-tracker",
+    date: "December 2026 - Present",
+    highlights: [
+      "Records every Kalshi BTC 15-minute interval into SQLite and paper-trades fixed-$100 entry strategies against observed prices, fees modeled, to measure profitability on real data",
+      "Python standard library only; simulation only, public market data, no orders",
+    ],
+  },
+  {
     name: "Ringil",
-    link: "https://ringil.ai/",
+    link: "",
     date: "January 2026 - Present",
     highlights: [
       "Built a full-stack AI system Next.js 14, FastAPI and Supabase that converts unstructured proposal and specification documents into structured, queryable requirement and verification data",
@@ -90,7 +140,7 @@ const skillGroups = [
   },
   {
     title: "Backend & Systems",
-    items: ["Node.js", "FastAPI", "Flask", "Docker", "Linux", "REST API design", "PostgreSQL", "MySQL", "MongoDB"],
+    items: ["Node.js", "FastAPI", "Flask", "Docker", "Linux", "REST API design", "PostgreSQL", "MySQL", "MongoDB", "SQLite", "Jenkins CI/CD", "Automated testing"],
   },
   {
     title: "Frontend",
@@ -102,7 +152,7 @@ const skillGroups = [
   },
   {
     title: "Tools",
-    items: ["Git/GitHub", "Bitbucket", "Vivado", "Vercel", "JUnit", "LaTeX"],
+    items: ["Git/GitHub", "Bitbucket", "Vivado", "ModelSim", "PYNQ", "Vercel", "JUnit", "LaTeX"],
   },
 ]
 
@@ -140,6 +190,9 @@ export default function ResumePage() {
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div>
             <h1 className="text-4xl md:text-5xl font-semibold uppercase tracking-[0.04em]">Matthew Dworkin</h1>
+            <p className="mt-2 text-lg text-muted-foreground">
+              Associate Software Engineer at L3Harris Technologies — Palm Bay, FL
+            </p>
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4" />
@@ -184,7 +237,10 @@ export default function ResumePage() {
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div>
               <h3 className="text-xl font-semibold">Georgia Institute of Technology: B.S. in Computer Science</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Information Internetworks and Artificial Intelligence</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Concentrations in Information Internetworks and Artificial Intelligence · Minor in Financial
+                Technology (Fintech)
+              </p>
             </div>
             <div className="text-sm text-muted-foreground">
               <p className="inline-flex items-center gap-1.5">
@@ -197,7 +253,7 @@ export default function ResumePage() {
             Relevant Coursework: Machine Learning, Artificial Intelligence, Systems & Networks, Enterprise Computing,
             Database Systems, Computer Organization, Computer Networking, Data Structures & Algorithms, Automata &
             Complexity, Computer Vision, Linear Algebra, Probability & Statistics, Discrete Mathematics, Design &
-            Analysis of Algorithms,
+            Analysis of Algorithms
           </p>
         </article>
       </section>
@@ -252,10 +308,15 @@ export default function ResumePage() {
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
                   <h3 className="text-xl font-semibold">
-                    {project.name} :{" "}
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                      [ {project.link} ]
-                    </a>
+                    {project.name}
+                    {project.link ? (
+                      <>
+                        {" : "}
+                        <a href={project.link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                          [ {project.link} ]
+                        </a>
+                      </>
+                    ) : null}
                   </h3>
                 </div>
                 <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
