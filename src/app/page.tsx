@@ -78,6 +78,18 @@ const projectShowcase: ProjectShowcase[] = [
     links: [{ label: "Play", href: "/minefield-flyer/" }],
   },
   {
+    id: "foxafillian",
+    title: "Foxafillian",
+    summary:
+      "A fantasy math adventure in the browser: solve puzzles across four acts, gather items like the Imaginary Key and Vector Compass, and win back the Crown of Mathematics from the Chaos Theory Dragon. Four endings, 18 puzzles, three difficulties, autosave.",
+    stack: ["React", "JavaScript"],
+    signals: ["55 scenes · 4 acts", "18 puzzles", "4 endings"],
+    links: [
+      { label: "Play", href: "/foxafillian/" },
+      { label: "GitHub", href: "https://github.com/mattdworkin/multifunctional-calculator" },
+    ],
+  },
+  {
     id: "drone-forge",
     title: "DroneForge",
     summary:
