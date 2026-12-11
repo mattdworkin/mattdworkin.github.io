@@ -2,8 +2,6 @@
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { readStravaSummary } from "@/lib/strava"
-import { StravaDashboard } from "@/components/StravaDashboard"
 import { RecommendationBoard } from "@/components/RecommendationBoard"
 
 const topFiveLists = [
@@ -41,9 +39,7 @@ const topFiveLists = [
   },
 ]
 
-export default async function AboutPage() {
-  const stravaSummary = await readStravaSummary()
-
+export default function AboutPage() {
   return (
     <div className="future-stream container max-w-6xl px-4 py-10 md:py-14 mx-auto">
       <section className="cell-panel overflow-hidden">
@@ -102,7 +98,6 @@ You know I do the software thing, but believe it or not, there's lots of other t
                   Georgia MileSplit Profile <ExternalLink className="ml-2 inline h-3.5 w-3.5" />
                 </a>
               </div>
-              <StravaDashboard summary={stravaSummary} />
             </div>
           </div>
         </article>
