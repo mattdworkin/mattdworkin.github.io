@@ -86,7 +86,7 @@ const projectShowcase: ProjectShowcase[] = [
     signals: ["55 scenes · 4 acts", "18 puzzles", "4 endings"],
     links: [
       { label: "Play", href: "/foxafillian/" },
-      { label: "GitHub", href: "https://github.com/mattdworkin/multifunctional-calculator" },
+      { label: "GitHub", href: "https://github.com/mattdworkin/foxafillian" },
     ],
   },
   {
