@@ -19,7 +19,7 @@ const projectShowcase: ProjectShowcase[] = [
     id: "api-simulator",
     title: "REST API Simulator & Testing Framework",
     summary:
-      "Python/Docker REST API simulator for hardware testing at L3Harris. Grew from a 7-person team tool into the testing framework used by 50+ engineers across the Strategic Missions Division; cut test cycles from hours on physical hardware to minutes in CI.",
+      "Built during my L3Harris software internship: a Python/Docker REST API simulator for hardware testing. Grew from a 7-person team tool into the framework used by 50+ engineers across Strategic Missions; cut test cycles from hours on physical hardware to minutes in CI.",
     stack: ["Python", "Docker", "Flask", "Jenkins CI"],
     signals: ["50+ engineers", "Hours \u2192 minutes test cycles", "Hardware-free testing"],
     links: [{ label: "Case Study", href: "/projects/api-simulator" }],
@@ -27,17 +27,16 @@ const projectShowcase: ProjectShowcase[] = [
   {
     id: "ringil",
     title: "Ringil",
-    summary:
-      "Full-stack AI system that converts unstructured specification/proposal documents into structured, queryable requirements and verification traceability.",
-    stack: ["Next.js", "FastAPI", "Postgres/Supabase", "LLM extraction", "CI"],
-    signals: ["Traceability", "Audit-ready outputs", "Deterministic pipelines"],
+    summary: "Building.",
+    stack: [],
+    signals: [],
     links: [],
   },
   {
     id: "prerun",
     title: "PreRun",
     summary:
-      "Metrics-only stock screener: finds small/mid-cap names with P/S under 2x, net cash, and revenue growth on a sideways-to-slowly-rising chart — no news, no hype. Keeps a permanent ledger of every stock that has ever passed, runs a simulated paper portfolio off the pass list, and tracks a separate Names to Review watchlist against the same criteria.",
+      "Metrics-only stock screener: small/mid-cap names with P/S under 2x, net cash, and revenue growth on a sideways-to-slowly-rising chart — no news, no hype. Keeps a permanent ledger of every stock that has ever passed and runs a simulated paper portfolio off the pass list. A separate Names to Review experiment tracks beaten-down names under different rules, in its own portfolio, so it can't contaminate the main screen.",
     stack: ["FastAPI", "Python"],
     signals: ["Metrics-only — no news, no hype", "Permanent pass ledger", "Paper-portfolio simulation"],
     links: [
@@ -62,7 +61,7 @@ const projectShowcase: ProjectShowcase[] = [
     summary:
       "Award-winning full-stack ride coordination app — 3rd Place at the Georgia Tech Spring 2025 Capstone Expo — with DBSCAN clustering-based rider grouping and practical scheduling workflows.",
     stack: ["Next.js", "TypeScript", "MongoDB", "DBSCAN"],
-    signals: ["3rd Place — GT Spring 2025 Capstone Expo", "Geo clustering", "Production deployment"],
+    signals: ["3rd Place — GT Spring 2025 Capstone Expo", "Geo clustering", "Team capstone build"],
     links: [
       { label: "Team GitHub", href: "https://github.com/tylerrcady/poolerz" },
       { label: "Demo Video", href: "https://www.youtube.com/watch?v=pJ6yE6MAZBo" },
@@ -72,9 +71,9 @@ const projectShowcase: ProjectShowcase[] = [
     id: "minefield-flyer",
     title: "Minefield Flyer",
     summary:
-      "A first-person endless flyer in the browser: dodge giant materializing obstacles — a huge chair, a yeti, a mega semiconductor — build your FLOW multiplier by keeping moving, and phase through obstacles that haven't fully formed yet for bonus points.",
+      "A first-person endless flyer in the browser: 30 kinds of junk — toasters, yetis, mega semiconductors — materialize in your lane while the speed never stops climbing. Steering quickens in proportion so dodging stays possible, near misses pay bonus points, and at Section 6 you unlock a railgun. Narrated by a deep voice reflecting on space and time.",
     stack: ["Three.js", "JavaScript", "WebAudio"],
-    signals: ["First-person 3D", "FLOW multiplier", "Phase-through bonuses"],
+    signals: ["First-person 3D", "Proportional steering", "Railgun + narration"],
     links: [{ label: "Play", href: "/minefield-flyer/" }],
   },
   {
@@ -84,15 +83,15 @@ const projectShowcase: ProjectShowcase[] = [
       "A fantasy math adventure in the browser: solve puzzles across four acts, gather items like the Imaginary Key and Vector Compass, and win back the Crown of Mathematics from the Chaos Theory Dragon. Four endings, 18 puzzles, three difficulties, autosave.",
     stack: ["React", "JavaScript"],
     signals: ["55 scenes · 4 acts", "18 puzzles", "4 endings"],
-    links: [{ label: "Play", href: "/foxafillian/" }],
+    links: [],
   },
   {
     id: "drone-forge",
     title: "DroneForge",
     summary:
-      "Generative drone designer: set a top speed, payload, or endurance target and it synthesizes the aircraft — prop size and pitch, motor count, battery chemistry — with REQ-numbered requirements, a priced bill of materials from a verified real-parts catalog, a 3D visualizer, and a feasibility verdict from buildable today to physics wall. Predictions validated against real manufacturer-spec builds, with the misses published.",
-    stack: ["JavaScript", "Python", "Kalman Filtering"],
-    signals: ["Generative solver", "Real-parts catalog + 3D visualizer", "Validated against real builds"],
+      "Drone design tool built around real, buyable parts: pick a frame class and it builds from a verified 107-part catalog with bench-measured motor data, or use Explorer mode to size from speed/payload/endurance targets. Measures uploaded STLs (motor hole patterns, CG vs center of thrust), exports STEP plates checked by re-import, and publishes its validation misses against real builds.",
+    stack: ["JavaScript", "Momentum-theory solver", "STEP/STL geometry"],
+    signals: ["Verified real-parts catalog", "STL measurement + STEP export", "Validation misses published"],
     links: [
       { label: "Website", href: "/drone-forge/" },
       { label: "GitHub", href: "https://github.com/mattdworkin/drone-forge" },
@@ -102,13 +101,22 @@ const projectShowcase: ProjectShowcase[] = [
     id: "kalshi-btc15-tracker",
     title: "Kalshi BTC 15-Minute Tracker",
     summary:
-      "Paper-trading experiment that records every Kalshi BTC 15-minute interval in real time and runs fixed-$100 entry strategies against the observed prices — fees included — to measure whether any of them actually make money. Simulation only: public market data, no orders.",
+      "Public dashboard for a paper-trading experiment on Kalshi BTC 15-minute markets: records intervals as they happen and runs fixed-$100 entry strategies against observed prices, fees included, to measure whether any of them actually make money. The dashboard is simulation only — public market data, no orders.",
     stack: ["Python", "SQLite", "Kalshi API"],
-    signals: ["Every interval recorded", "Strategy P&L after fees", "Simulation only"],
+    signals: ["Live interval recording", "Strategy P&L after fees", "Simulation dashboard"],
     links: [
       { label: "Live Dashboard", href: "https://kalshi-btc15-tracker.onrender.com" },
       { label: "GitHub", href: "https://github.com/mattdworkin/kalshi-btc15-tracker" },
     ],
+  },
+  {
+    id: "job-application-tracker",
+    title: "Job Application Tracker",
+    summary:
+      "Job-posting tracker that watches target companies' boards, surfaces new postings first, and maps sought-after skills against my gaps. React + TypeScript + Supabase.",
+    stack: ["React", "TypeScript", "Supabase"],
+    signals: ["New postings first", "Skills vs gaps"],
+    links: [{ label: "GitHub", href: "https://github.com/mattdworkin/job-application-tracker" }],
   },
 ]
 
@@ -207,14 +215,18 @@ export default function Home() {
               <h3 className="text-2xl font-semibold mb-4">{project.title}</h3>
               <div className="space-y-3 text-sm">
                 <p className="text-muted-foreground">{project.summary}</p>
-                <p>
-                  <span className="font-semibold text-foreground">Stack: </span>
-                  <span className="text-muted-foreground">{project.stack.join(" · ")}</span>
-                </p>
-                <p>
-                  <span className="font-semibold text-foreground">Signals: </span>
-                  <span className="text-muted-foreground">{project.signals.join(" • ")}</span>
-                </p>
+                {project.stack.length > 0 && (
+                  <p>
+                    <span className="font-semibold text-foreground">Stack: </span>
+                    <span className="text-muted-foreground">{project.stack.join(" · ")}</span>
+                  </p>
+                )}
+                {project.signals.length > 0 && (
+                  <p>
+                    <span className="font-semibold text-foreground">Signals: </span>
+                    <span className="text-muted-foreground">{project.signals.join(" • ")}</span>
+                  </p>
+                )}
               </div>
 
               <div className="mt-5 flex flex-wrap gap-3 text-sm">

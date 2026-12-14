@@ -65,7 +65,7 @@ const projects = [
       "Built a metrics-only stock screener (FastAPI) that runs a frozen screen over the broad US small/mid-cap universe every weekday: P/S under 2x, net cash, revenue growth, and a calm chart — no news or hype",
       "Permanent history ledger records every stock that has ever passed, with first-flagged price and the criterion that knocked it out",
       "Simulated paper portfolio replays ledger history deterministically ($5,000 entry buys, weekly DCA, two-day exit confirmation)",
-      "Names to Review view tracks a 62-ticker watchlist against the same criteria without mixing the rules",
+      "Separate Names to Review experiment tracks beaten-down names under different rules, in its own portfolio, so it can't contaminate the main screen",
     ],
   },
   {
@@ -73,8 +73,8 @@ const projects = [
     link: "https://matthewtdworkin.com/drone-forge/",
     date: "December 2026 - Present",
     highlights: [
-      "Generative drone designer: synthesizes prop size/pitch, motor count, cell count, and battery chemistry from speed, payload, and endurance targets, with a feasibility verdict from buildable today to physics wall",
-      "Priced bill of materials from a verified real-parts catalog, 3D visualizer, STL frame upload with fit checks, and STEP export",
+      "Drone design tool built around real, buyable parts: verified 107-part catalog with bench-measured motor data, plus an Explorer mode that sizes from speed, payload, and endurance targets",
+      "Measures uploaded STLs (motor hole patterns, CG vs center of thrust) and exports STEP plates checked by re-import",
       "Published validation against real manufacturer-spec builds, including where the model misses",
     ],
   },
