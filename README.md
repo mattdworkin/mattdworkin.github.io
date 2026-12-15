@@ -132,7 +132,7 @@ git push
 
 - **Homepage** (`/`): Hero, featured projects, experience, and contact
 - **Projects** (`/projects`): Filterable project showcase
-- **Case Studies**: CertifyFPGA, API Simulator, Poolerz
+- **Case Studies**: API Simulator, Poolerz
 - **Experience** (`/experience`): Work timeline
 - **Contact** (`/contact`): Email and social links
 - **404**: Spinning donut animation
