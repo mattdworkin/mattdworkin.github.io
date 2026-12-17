@@ -66,16 +66,19 @@ export function Navigation() {
 
         {/* Mobile Menu Button */}
         <button
+          type="button"
           className="md:hidden"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Toggle menu"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-menu"
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
         >
           {mobileMenuOpen ? <X /> : <Menu />}
         </button>
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="absolute top-16 left-0 right-0 border-b bg-background p-4 md:hidden">
+          <div id="mobile-menu" className="absolute top-16 left-0 right-0 border-b bg-background p-4 md:hidden">
             <nav className="flex flex-col gap-4">
               {navItems.map((item) => (
                 <Link
