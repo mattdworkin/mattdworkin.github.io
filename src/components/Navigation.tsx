@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Menu, X, FileDown, Github, Linkedin } from "lucide-react"
 import { useState } from "react"
 
@@ -56,12 +56,13 @@ export function Navigation() {
           >
             <Linkedin className="h-5 w-5" />
           </a>
-          <a href="/#resume">
-            <Button variant="outline" size="sm">
-              <FileDown className="mr-2 h-4 w-4" />
-              Resume
-            </Button>
-          </a>
+          <Link
+            href="/#resume"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <FileDown className="mr-2 h-4 w-4" />
+            Resume
+          </Link>
         </div>
 
         {/* Mobile Menu Button */}
@@ -109,12 +110,14 @@ export function Navigation() {
                 >
                   <Linkedin className="h-5 w-5" />
                 </a>
-                <a href="/#resume">
-                  <Button variant="outline" size="sm">
-                    <FileDown className="mr-2 h-4 w-4" />
-                    Resume
-                  </Button>
-                </a>
+                <Link
+                  href="/#resume"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <FileDown className="mr-2 h-4 w-4" />
+                  Resume
+                </Link>
               </div>
             </nav>
           </div>
