@@ -106,12 +106,18 @@ export function Donut() {
       }
     }
 
-    // Start ASCII animation
-    asciiframe()
-    tmr1 = setInterval(asciiframe, 50)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // One static frame each; no animation timers.
+      asciiframe()
+      canvasframe()
+    } else {
+      // Start ASCII animation
+      asciiframe()
+      tmr1 = setInterval(asciiframe, 50)
 
-    // Start canvas animation
-    tmr2 = setInterval(canvasframe, 50)
+      // Start canvas animation
+      tmr2 = setInterval(canvasframe, 50)
+    }
 
     return () => {
       if (tmr1) clearInterval(tmr1)
@@ -120,7 +126,7 @@ export function Donut() {
   }, [])
 
   return (
-    <div className="flex flex-col items-center gap-8">
+    <div className="flex flex-col items-center gap-8" aria-hidden="true">
       <pre
         ref={preRef}
         className="font-mono text-[8px] text-green-500 bg-black whitespace-pre leading-none p-4 rounded"
