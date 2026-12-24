@@ -16,7 +16,7 @@ export function ProjectCard({ project }: { project: Project }) {
 
   return (
     <Card
-      className={`group flex h-full flex-col border-border/80 bg-card/80 transition-transform duration-200 hover:-translate-y-1 ${
+      className={`group flex h-full flex-col border-border/80 bg-card/80 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 ${
         primaryUrl ? "cursor-pointer" : ""
       }`}
       onClick={openGithub}
