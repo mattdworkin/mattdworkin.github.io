@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Home } from "lucide-react"
 import { Donut } from "@/components/Donut"
 
@@ -14,11 +14,9 @@ export default function NotFound() {
       <Donut />
 
       <div className="mt-12">
-        <Link href="/">
-          <Button size="lg">
-            <Home className="mr-2 h-4 w-4" />
-            Back to Home
-          </Button>
+        <Link href="/" className={buttonVariants({ size: "lg" })}>
+          <Home className="mr-2 h-4 w-4" aria-hidden="true" />
+          Back to Home
         </Link>
       </div>
 
