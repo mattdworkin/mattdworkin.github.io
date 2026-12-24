@@ -86,13 +86,25 @@ export function RecommendationBoard() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    setRecommendations(parseRecommendations(window.localStorage.getItem(STORAGE_KEY)))
+    // localStorage can throw (private browsing, disabled storage, quota);
+    // a failed read/write should degrade to an in-memory board, not crash.
+    let stored: string | null = null
+    try {
+      stored = window.localStorage.getItem(STORAGE_KEY)
+    } catch {
+      stored = null
+    }
+    setRecommendations(parseRecommendations(stored))
     setHasLoadedStorage(true)
   }, [])
 
   useEffect(() => {
     if (!hasLoadedStorage) return
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(recommendations))
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(recommendations))
+    } catch {
+      // Storage unavailable/full: keep the in-memory list for this session.
+    }
   }, [hasLoadedStorage, recommendations])
 
   const groupedRecommendations = useMemo(() => {
