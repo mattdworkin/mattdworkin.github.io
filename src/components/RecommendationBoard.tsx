@@ -255,7 +255,16 @@ export function RecommendationBoard() {
         </div>
       </form>
 
-      {message ? <p className="mt-3 text-sm text-muted-foreground">{message}</p> : null}
+      {/* Always mounted (visually hidden while empty) so screen readers
+          announce add/failure results; a live region inserted together
+          with its text is often not announced. */}
+      <p
+        role="status"
+        aria-live="polite"
+        className={message ? "mt-3 text-sm text-muted-foreground" : "sr-only"}
+      >
+        {message}
+      </p>
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
         {recommendationTargets.map((section) => (
