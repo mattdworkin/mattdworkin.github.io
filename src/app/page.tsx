@@ -1,9 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { MouseEvent, useEffect } from "react"
+import { MouseEvent } from "react"
 import { ArrowRight, ExternalLink, Github, Linkedin, Mail } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 
 type ProjectShowcase = {
   id: string
@@ -121,24 +121,6 @@ const projectShowcase: ProjectShowcase[] = [
 ]
 
 export default function Home() {
-  useEffect(() => {
-    const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"))
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible")
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
-    )
-
-    elements.forEach((element) => observer.observe(element))
-    return () => observer.disconnect()
-  }, [])
-
   const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
     const element = event.currentTarget
     const rect = element.getBoundingClientRect()
@@ -149,14 +131,14 @@ export default function Home() {
   }
 
   return (
-    <div className="future-stream container max-w-6xl px-4 py-10 md:py-14 mx-auto">
-      <section id="home" className="py-12 md:py-20 scroll-mt-24" data-reveal>
-        <div className="cell-panel interactive-card p-6 md:p-10" onMouseMove={handlePointerMove}>
-          <h1 className="max-w-5xl text-4xl md:text-6xl font-semibold uppercase tracking-[0.04em] leading-tight">
+    <div className="future-stream container max-w-6xl px-4 py-4 md:py-6 mx-auto">
+      <section id="home" className="py-6 md:py-10 scroll-mt-24">
+        <div className="py-4 md:py-6">
+          <h1 className="text-[clamp(2.5rem,7vw,5rem)] font-semibold tracking-[-0.055em] leading-[1.05] text-balance">
             Matthew Dworkin
           </h1>
           <p className="mt-3 text-lg md:text-xl text-muted-foreground">Associate Software Engineer at L3Harris Technologies — Palm Bay, FL</p>
-          <div className="mt-7 flex flex-wrap gap-4 text-sm text-muted-foreground">
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <a
               href="https://github.com/mattdworkin"
               target="_blank"
@@ -188,32 +170,30 @@ export default function Home() {
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/#projects">
-              <Button size="lg">
-                View Projects <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link href="/#projects" className={buttonVariants({ size: "lg" })}>
+              View Projects <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </div>
         </div>
       </section>
 
-      <section id="projects" className="py-10 border-t border-white/10 scroll-mt-24" data-reveal>
+      <section id="projects" className="py-10 border-t border-white/10 scroll-mt-24">
         <div className="mb-7">
-          <h2 className="text-3xl md:text-4xl font-semibold uppercase tracking-[0.03em]">Featured Projects</h2>
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Featured Projects</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {projectShowcase.map((project, index) => (
+          {projectShowcase.map((project) => (
             <article
               key={project.id}
-              className="cell-panel interactive-card p-6"
+              className={project.id === "api-simulator"
+                ? "cell-panel interactive-card featured-case md:col-span-2 p-6 md:p-8"
+                : "cell-panel interactive-card p-6"}
               onMouseMove={handlePointerMove}
-              data-reveal
-              style={{ transitionDelay: `${index * 80}ms` }}
             >
               <h3 className="text-2xl font-semibold mb-4">{project.title}</h3>
-              <div className="space-y-3 text-sm">
+              <div className="space-y-3 leading-relaxed">
                 <p className="text-muted-foreground">{project.summary}</p>
                 {project.stack.length > 0 && (
                   <p>
@@ -229,14 +209,14 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-3 text-sm">
+              <div className="flex flex-wrap gap-4 text-sm empty:hidden mt-3">
                 {project.links.map((link) => (
                   <a
                     key={`${project.id}-${link.label}`}
                     href={link.href}
                     target={link.href.startsWith("http") ? "_blank" : undefined}
                     rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="underline underline-offset-4 hover:no-underline"
+                    className="font-semibold text-primary underline underline-offset-4 hover:no-underline"
                   >
                     {link.label}
                   </a>
@@ -247,29 +227,29 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="resume" className="py-10 border-t border-white/10 scroll-mt-24" data-reveal>
-        <h2 className="text-3xl md:text-4xl font-semibold uppercase tracking-[0.03em]">Resume</h2>
+      <section id="resume" className="py-10 border-t border-white/10 scroll-mt-24">
+        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Resume</h2>
         <p className="mt-3 max-w-3xl text-muted-foreground">
           Access my full resume details, including project history, experience, and technical skills.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="/Matthew%20Dworkin%27s%20Resume%20(6).pdf" target="_blank" rel="noopener noreferrer">
-            <Button>Open Resume PDF</Button>
+          <a href="/Matthew%20Dworkin%27s%20Resume%20(6).pdf" target="_blank" rel="noopener noreferrer" className={buttonVariants({})}>
+            Open Resume PDF
           </a>
         </div>
       </section>
 
-      <section id="contact" className="py-10 border-t border-white/10 scroll-mt-24" data-reveal>
-        <h2 className="text-3xl md:text-4xl font-semibold uppercase tracking-[0.03em]">Contact</h2>
+      <section id="contact" className="py-10 border-t border-white/10 scroll-mt-24">
+        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Contact</h2>
         <p className="mt-3 max-w-3xl text-muted-foreground">
           If you&apos;re hiring for roles where reliability matters and speed still wins, I&apos;d love to talk.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="mailto:mtdworkin@gmail.com">
-            <Button>Send Email</Button>
+          <a href="mailto:mtdworkin@gmail.com" className={buttonVariants({})}>
+            Send Email
           </a>
-          <a href="https://linkedin.com/in/matthew-dworkin" target="_blank" rel="noopener noreferrer">
-            <Button variant="outline">Open LinkedIn</Button>
+          <a href="https://linkedin.com/in/matthew-dworkin" target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
+            Open LinkedIn
           </a>
         </div>
       </section>
